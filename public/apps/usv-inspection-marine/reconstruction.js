@@ -274,7 +274,7 @@ export class ReconstructionView {
     }
     this.markerSprites = [];
     const anchors = this.metadata.surfaceAnchors || this.metadata.anchors;
-    const worldSize = (this.metadata.size || 6) * 0.055;
+    const baseWorldSize = (this.metadata.size || 6) * 0.055;
     this.markerSprites = anchors.map((p, i) => {
       const material = new THREE.SpriteMaterial({
         map: this.createMarkerTexture(i + 1, false),
@@ -285,6 +285,8 @@ export class ReconstructionView {
       });
       const sprite = new THREE.Sprite(material);
       sprite.position.set(...p);
+      const depth = Math.max(0.05, new THREE.Vector3(...p).length());
+      const worldSize = baseWorldSize * Math.min(1, depth / 5);
       sprite.scale.set(worldSize, worldSize, 1);
       sprite.renderOrder = 999;
       this.markerScene.add(sprite);
