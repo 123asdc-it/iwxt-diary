@@ -294,7 +294,10 @@ export class ReconstructionView {
     if (!this.alive || !this.ready || !this.metadata) return;
     const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
     if (!w || !h) return;
-    const positions = this.metadata.anchors.map((p) => {
+    // The three anchors are splat centers on the far bank; use the front bank
+    // surface anchors when present so markers follow the visible surface.
+    const anchors = this.metadata.surfaceAnchors || this.metadata.anchors;
+    const positions = anchors.map((p) => {
       const v = new THREE.Vector3(...p).project(this.camera);
       return [
         ((v.x + 1) * w) / 2,
