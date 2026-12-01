@@ -75,10 +75,30 @@ export class ReconstructionView {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 1000);
     this.camera.up.set(0, 0, 1);
+    // 普通滚轮用于滚动页面，只有 Ctrl / Cmd + 滚轮才缩放模型；
+    // capture 阶段拦截，避免 OrbitControls 把页面滚动一并吃掉。
+    canvas.addEventListener(
+      "wheel",
+      (event) => {
+        if (!event.ctrlKey && !event.metaKey) {
+          event.stopImmediatePropagation();
+          return;
+        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        this.zoom(event.deltaY > 0 ? 1.12 : 1 / 1.12);
+      },
+      { passive: false, capture: true, signal: this.abort.signal },
+    );
     this.controls = new OrbitControls(this.camera, canvas);
     this.controls.enableDamping = true;
     this.controls.screenSpacePanning = true;
     this.controls.enableZoom = true;
+    // On touch screens one finger must scroll the page (and carry the three
+    // defect markers with it); two fingers pan/rotate/zoom the model.
+    this.coarsePointer =
+      typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+    canvas.style.touchAction = this.coarsePointer ? "pan-y" : "none";
     this.panMode = true;
     this.resizeObserver = new ResizeObserver(() => {
       if (!this.alive) return;
@@ -86,6 +106,7 @@ export class ReconstructionView {
       this.renderer.setSize(width, height, false);
       this.camera.aspect = width / Math.max(1, height);
       this.camera.updateProjectionMatrix();
+      this.projectMarkers();
     });
     this.resizeObserver.observe(canvas.parentElement);
     canvas.addEventListener(
@@ -108,8 +129,14 @@ export class ReconstructionView {
     this.controls.mouseButtons.RIGHT = value
       ? THREE.MOUSE.ROTATE
       : THREE.MOUSE.PAN;
-    this.controls.touches.ONE = value ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
-    this.controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+    this.controls.touches.ONE = this.coarsePointer
+      ? null
+      : value
+        ? THREE.TOUCH.PAN
+        : THREE.TOUCH.ROTATE;
+    this.controls.touches.TWO = value
+      ? THREE.TOUCH.DOLLY_PAN
+      : THREE.TOUCH.DOLLY_ROTATE;
   }
 
   async load(onReady) {
@@ -248,18 +275,25 @@ export class ReconstructionView {
       this.viewer.update();
       this.viewer.render();
     } else this.renderer.render(this.scene, this.camera);
-    if (this.ready) {
-      const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
-      const positions = this.metadata.anchors.map((p) => {
-        const v = new THREE.Vector3(...p).project(this.camera);
-        return [
-          ((v.x + 1) * w) / 2,
-          ((1 - v.y) * h) / 2,
-          v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1,
-        ];
-      });
-      this.onProject(positions);
-    }
+    if (this.ready) this.projectMarkers();
+  }
+
+  // Project the three anchors into canvas coordinates. Called every frame and
+  // again on page scroll / viewport resize so the DOM markers scroll with the
+  // model instead of staying at stale positions.
+  projectMarkers() {
+    if (!this.alive || !this.ready || !this.metadata) return;
+    const { clientWidth: w, clientHeight: h } = this.renderer.domElement;
+    if (!w || !h) return;
+    const positions = this.metadata.anchors.map((p) => {
+      const v = new THREE.Vector3(...p).project(this.camera);
+      return [
+        ((v.x + 1) * w) / 2,
+        ((1 - v.y) * h) / 2,
+        v.z > -1 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1,
+      ];
+    });
+    this.onProject(positions);
   }
 
   dispose() {

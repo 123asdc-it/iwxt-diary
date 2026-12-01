@@ -91,6 +91,8 @@ window.ShoreCloud = class ShoreCloud {
     canvas.addEventListener(
       "wheel",
       (e) => {
+        // 普通滚轮滚动页面；Ctrl / Cmd + 滚轮缩放点云。
+        if (!e.ctrlKey && !e.metaKey) return;
         e.preventDefault();
         this.dist = Math.max(
           3.3,

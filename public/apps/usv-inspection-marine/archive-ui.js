@@ -20,16 +20,6 @@ const files = [
     icon: "camera",
   },
   {
-    name: "项目无人船照片",
-    ext: "PNG",
-    type: "image",
-    size: "原工程素材",
-    source: "设备外观 · 非船载视角",
-    url: "assets/usv.png",
-    thumb: "assets/usv.png",
-    icon: "camera",
-  },
-  {
     name: "SFM 抽样点云素材",
     ext: "PLY",
     type: "cloud",
@@ -84,7 +74,7 @@ function renderFiles() {
     ? hits
         .map(
           (f) =>
-            `<article class="panel file-card"><div class="file-thumb">${f.thumb ? `<img src="${f.thumb}" alt="${f.name}缩略图" ${f.url.endsWith("usv.png") ? 'style="object-fit:contain;padding:20px"' : ""}>` : icon(f.icon)}<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.source}<br>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`,
+            `<article class="panel file-card"><div class="file-thumb">${f.thumb ? `<img src="${f.thumb}" alt="${f.name}缩略图">` : icon(f.icon)}<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.source}<br>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`,
         )
         .join("")
     : '<div class="empty">没有找到匹配的素材，试试其他名称或分类。</div>';

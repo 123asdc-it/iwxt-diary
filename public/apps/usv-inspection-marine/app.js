@@ -34,20 +34,22 @@ let current = "login",
 let reconstructionMode = "gaussian";
 let reconstructionQuality = "quick";
 let reconstructionModule;
+const modelHelp = () =>
+  typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches
+    ? "单指上下滑动页面 · 双指拖动模型 · 双指捏合缩放"
+    : "拖动平移 · 右键 / Shift 旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261117-fast4";
-  if (!window.INSPECTION_ASSET_ORIGIN) return reconstructionModule = import(local);
-  // Keep this revision aligned with the published bundle when rebuilding it.
+  const local = "./reconstruction.bundle.js?v=20261201-defects";
+  // Prefer the bundle published with this page so the marker/scroll fixes ship
+  // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
-  let timer;
-  reconstructionModule = Promise.race([
-    import(cdn),
-    new Promise((_, reject) => { timer = setTimeout(() => reject(Error("Module timeout")), 5000); }),
-  ]).catch(() => import(local)).finally(() => clearTimeout(timer)).catch(error => {
-    reconstructionModule = null;
-    throw error;
-  });
+  reconstructionModule = import(local)
+    .catch(() => import(cdn))
+    .catch(error => {
+      reconstructionModule = null;
+      throw error;
+    });
   return reconstructionModule;
 }
 
@@ -131,7 +133,7 @@ function model() {
       )
       .join(
         "",
-      )}<span>${source[2]}</span></div><div class="model-toolbar"><div class="interaction-tabs"><button class="button small active" data-interaction="pan" aria-pressed="true">平移</button><button class="button small" data-interaction="rotate" aria-pressed="false">旋转</button></div><div class="viewer-actions">${reconstructionMode === "gaussian" ? `<button class="button small" id="modelQuality" title="轻量模型优先显示；完整模型保留全部高斯点">${reconstructionQuality === "quick" ? "载入完整模型" : "切回轻量模型"}</button>` : ""}<button class="icon-button" id="zoomOut" aria-label="缩小">−</button><button class="icon-button" id="zoomIn" aria-label="放大">＋</button><button class="button small" id="resetView">复位</button></div></div><div class="cloud-stage ${reconstructionMode === "gaussian" ? "has-model-preview" : ""}" id="cloudStage">${reconstructionMode === "gaussian" ? `<img id="modelPreview" class="model-preview" src="${window.INSPECTION_ASSET_ORIGIN}assets/reconstruction/preview.jpg" alt="模型预览，交互视图载入后可旋转与平移" fetchpriority="high"/>` : ""}<canvas id="cloudCanvas" tabindex="0" aria-label="三维点云，拖动平移，右键或Shift拖动旋转，滚轮缩放"></canvas><div class="stage-label"><strong>${source[1]}</strong></div>${task.events.map((d, i) => `<button class="model-marker" data-defect="${i}" aria-label="演示标注 ${d.id}" style="display:none">${i + 1}</button>`).join("")}<div class="cloud-status" id="cloudStatus">正在读取点云…</div><div class="model-help">拖动平移 · 右键 / Shift 旋转 · 滚轮缩放</div></div><div class="model-footer"><span id="pointCount">PLY 读取中</span><span>${reconstructionMode === "gaussian" ? "3DGS 实景渲染" : "保留点云原色"}</span></div></section><div class="stack"><section class="panel"><div class="panel-head"><h2>缺陷详情</h2></div><div id="defectDetail"></div></section><section class="panel"><div class="panel-head"><h2>标注列表</h2></div><div class="defect-list">${task.events.map((d, i) => `<button class="defect-select" data-defect="${i}"><span class="number">${i + 1}</span><span><strong>${d.title}</strong><small>${d.id}</small></span></button>`).join("")}</div></section></div></div>`
+      )}<span>${source[2]}</span></div><div class="model-toolbar"><div class="interaction-tabs"><button class="button small active" data-interaction="pan" aria-pressed="true">平移</button><button class="button small" data-interaction="rotate" aria-pressed="false">旋转</button></div><div class="viewer-actions">${reconstructionMode === "gaussian" ? `<button class="button small" id="modelQuality" title="轻量模型优先显示；完整模型保留全部高斯点">${reconstructionQuality === "quick" ? "载入完整模型" : "切回轻量模型"}</button>` : ""}<button class="icon-button" id="zoomOut" aria-label="缩小">−</button><button class="icon-button" id="zoomIn" aria-label="放大">＋</button><button class="button small" id="resetView">复位</button></div></div><div class="cloud-stage ${reconstructionMode === "gaussian" ? "has-model-preview" : ""}" id="cloudStage">${reconstructionMode === "gaussian" ? `<img id="modelPreview" class="model-preview" src="${window.INSPECTION_ASSET_ORIGIN}assets/reconstruction/preview.jpg" alt="模型预览，交互视图载入后可旋转与平移" fetchpriority="high"/>` : ""}<canvas id="cloudCanvas" tabindex="0" aria-label="三维点云，拖动平移，右键或Shift拖动旋转，滚轮滚动页面，Ctrl加滚轮缩放"></canvas><div class="stage-label"><strong>${source[1]}</strong></div>${task.events.map((d, i) => `<button class="model-marker" data-defect="${i}" aria-label="演示标注 ${d.id} · ${d.annotation || d.title}" style="display:none">${i + 1}</button>`).join("")}<div class="cloud-status" id="cloudStatus">正在读取点云…</div><div class="model-help">${modelHelp()}</div></div><div class="model-footer"><span id="pointCount">PLY 读取中</span><span>${reconstructionMode === "gaussian" ? "3DGS 实景渲染" : "保留点云原色"}</span></div></section><div class="stack"><section class="panel"><div class="panel-head"><h2>缺陷详情</h2></div><div id="defectDetail"></div></section><section class="panel"><div class="panel-head"><h2>标注列表</h2></div><div class="defect-list">${task.events.map((d, i) => `<button class="defect-select" data-defect="${i}"><span class="number">${i + 1}</span><span><strong>${d.annotation || d.title}</strong><small>${d.id}</small></span></button>`).join("")}</div></section></div></div>`
   );
 }
 function report() {
@@ -362,7 +364,7 @@ function selectDefect(i) {
   selected = i;
   const d = task.events[i];
   $("#defectDetail").innerHTML =
-    `<div class="defect-info"><span class="pill ${d.cls}">${d.level}</span><h3>${d.title}</h3><div class="data-pair"><span>标注编号</span><b>${d.id}</b></div><div class="data-pair"><span>视频位置</span><b>${clock(d.time)}</b></div><div class="defect-actions"><button class="button" id="locateVideo">定位视频</button><a class="button primary" href="#report">查看报告</a></div></div>`;
+    `<div class="defect-info"><span class="pill ${d.cls}">${d.level}</span><h3>${d.annotation || d.title}</h3><div class="data-pair"><span>标注编号</span><b>${d.id}</b></div><div class="data-pair"><span>视频位置</span><b>${clock(d.time)}</b></div><div class="defect-actions"><button class="button" id="locateVideo">定位视频</button><a class="button primary" href="#report">查看报告</a></div></div>`;
   $$("[data-defect]").forEach((b) => {
     b.classList.toggle("active", +b.dataset.defect === i);
     b.setAttribute("aria-pressed", String(+b.dataset.defect === i));
@@ -399,9 +401,11 @@ function bindModel() {
   const stage = $("#cloudStage"),
     canvas = $("#cloudCanvas");
   const status = stage.querySelector("#cloudStatus");
+  const markers = $$(".model-marker", stage);
   let active = true,
     instance = null,
-    pan = true;
+    pan = true,
+    latestPositions = null;
   const poster = $("#modelPreview");
   let posterTimer;
   if (poster && window.INSPECTION_ASSET_ORIGIN) {
@@ -410,9 +414,39 @@ function bindModel() {
     poster.onload = () => clearTimeout(posterTimer);
     if (!poster.complete) posterTimer = setTimeout(fallback, 5000);
   }
+  // 标记使用 stage 内绝对坐标；滚动页面或改变视口时重绘一次，
+  // 保证三个缺陷点始终钉在模型锚点上，而不是停在旧位置。
+  function paintMarkers(positions) {
+    latestPositions = positions;
+    if (!active) return;
+    const stageRect = stage.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    const dx = canvasRect.left - stageRect.left;
+    const dy = canvasRect.top - stageRect.top;
+    markers.forEach((marker, i) => {
+      const p = positions[i];
+      if (!p) {
+        marker.style.display = "none";
+        return;
+      }
+      marker.style.left = p[0] + dx + "px";
+      marker.style.top = p[1] + dy + "px";
+      marker.style.display = p[2] ? "" : "none";
+    });
+  }
+  function reprojectMarkers() {
+    if (instance?.projectMarkers) instance.projectMarkers();
+    else if (latestPositions) paintMarkers(latestPositions);
+  }
+  window.addEventListener("scroll", reprojectMarkers, { passive: true });
+  window.addEventListener("resize", reprojectMarkers);
+  window.visualViewport?.addEventListener("resize", reprojectMarkers);
   cleanup = () => {
     active = false;
     clearTimeout(posterTimer);
+    window.removeEventListener("scroll", reprojectMarkers);
+    window.removeEventListener("resize", reprojectMarkers);
+    window.visualViewport?.removeEventListener("resize", reprojectMarkers);
     instance?.dispose();
   };
   $("#resetView").onclick = () => instance?.reset();
@@ -435,14 +469,7 @@ function bindModel() {
       instance = new ReconstructionView(
         canvas,
         reconstructionMode,
-        (positions) => {
-          if (!active) return;
-          stage.querySelectorAll(".model-marker").forEach((marker, i) => {
-            marker.style.left = positions[i][0] + "px";
-            marker.style.top = positions[i][1] + "px";
-            marker.style.display = positions[i][2] ? "" : "none";
-          });
-        },
+        (positions) => paintMarkers(positions),
         (text) => {
           if (!active) return;
           status.textContent = text && $("#modelPreview") ? "预览画面 · " + text : text;

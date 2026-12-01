@@ -220,6 +220,13 @@ main {
 .cloud-stage {
   background: radial-gradient(ellipse at center, #2a414e, #0c1c26);
 }
+/* One-finger vertical swipes scroll the page; horizontal drags still pan the
+   model. Keeps the defect markers moving with the page on touch screens. */
+@media (pointer: coarse) {
+  .cloud-stage canvas {
+    touch-action: pan-y;
+  }
+}
 .reconstruction-tabs {
   display: flex;
   flex-wrap: wrap;

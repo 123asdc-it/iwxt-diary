@@ -76,6 +76,8 @@ window.INSPECTION_TASKS = [
       id: "A-11",
       time: 12 + t.offset,
       title: "疑似枯枝堆积",
+      // 三维标注使用结构类名称；监控事件与固定报告保留原有描述。
+      annotation: "有裂隙或疑似裂隙",
       level: "优先复核",
       cls: "danger",
       note: "检查岸边枝条聚集范围，优先清理靠近航线的枯枝。",
@@ -84,6 +86,7 @@ window.INSPECTION_TASKS = [
       id: "A-14",
       time: 19 + t.offset,
       title: "疑似植被侵入航道",
+      annotation: "岸坡局部塌陷",
       level: "待复核",
       cls: "warning",
       note: "检查临水枝叶伸展范围，修剪后保留同位置复巡记录。",
