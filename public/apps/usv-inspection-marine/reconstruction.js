@@ -158,6 +158,7 @@ export class ReconstructionView {
       this.metadata = metadata[this.mode === "gaussian" && this.quality === "quick" ? "quick" : this.mode];
       if (!this.alive) return;
       this.reset();
+      this.buildMarkers();
       if (this.mode === "gaussian") {
         this.viewer = new Viewer({
           renderer: this.renderer,
@@ -349,6 +350,12 @@ export class ReconstructionView {
       this.viewer.update();
       this.viewer.render();
     } else this.renderer.render(this.scene, this.camera);
+    if (this.ready && this.markerSprites.length) {
+      this.renderer.autoClear = false;
+      this.renderer.clearDepth();
+      this.renderer.render(this.markerScene, this.camera);
+      this.renderer.autoClear = true;
+    }
   }
 
   // Project the three anchors into canvas coordinates. Called every frame and
