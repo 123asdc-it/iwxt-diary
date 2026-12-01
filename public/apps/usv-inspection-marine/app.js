@@ -414,30 +414,35 @@ function bindModel() {
     poster.onload = () => clearTimeout(posterTimer);
     if (!poster.complete) posterTimer = setTimeout(fallback, 5000);
   }
-  // 标记使用 stage 内绝对坐标；滚动页面或改变视口时重绘一次，
-  // 保证三个缺陷点始终钉在模型锚点上，而不是停在旧位置。
+  // 标记使用 stage 内坐标；每帧写 transform，避免 left/top 触发布局。
+  // 偏移只在尺寸变化时测量一次，拖拽期间不再读 getBoundingClientRect。
+  let offsetX = 0,
+    offsetY = 0;
+  function measureMarkerOffset() {
+    const stageRect = stage.getBoundingClientRect();
+    const canvasRect = canvas.getBoundingClientRect();
+    offsetX = canvasRect.left - stageRect.left;
+    offsetY = canvasRect.top - stageRect.top;
+  }
   function paintMarkers(positions) {
     latestPositions = positions;
     if (!active) return;
-    const stageRect = stage.getBoundingClientRect();
-    const canvasRect = canvas.getBoundingClientRect();
-    const dx = canvasRect.left - stageRect.left;
-    const dy = canvasRect.top - stageRect.top;
     markers.forEach((marker, i) => {
       const p = positions[i];
       if (!p) {
         marker.style.display = "none";
         return;
       }
-      marker.style.left = p[0] + dx + "px";
-      marker.style.top = p[1] + dy + "px";
+      marker.style.transform = `translate3d(${p[0] + offsetX}px, ${p[1] + offsetY}px, 0) translate(-50%, -50%)`;
       marker.style.display = p[2] ? "" : "none";
     });
   }
   function reprojectMarkers() {
+    measureMarkerOffset();
     if (instance?.projectMarkers) instance.projectMarkers();
     else if (latestPositions) paintMarkers(latestPositions);
   }
+  measureMarkerOffset();
   window.addEventListener("scroll", reprojectMarkers, { passive: true });
   window.addEventListener("resize", reprojectMarkers);
   window.visualViewport?.addEventListener("resize", reprojectMarkers);

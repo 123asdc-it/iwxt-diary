@@ -265,6 +265,9 @@ main {
   background: #245e51;
   border-color: #83d8c2;
   color: #edfff9;
+  left: 0;
+  top: 0;
+  will-change: transform;
 }
 .model-marker.active {
   background: #77e5c8;

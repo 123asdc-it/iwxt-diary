@@ -279,11 +279,12 @@ export class ReconstructionView {
     if (!this.alive) return;
     this.frame = requestAnimationFrame(() => this.draw());
     this.controls.update();
+    // 先写标记位置，再提交本帧画布，减少 DOM 与 WebGL 错一帧的感觉。
+    if (this.ready) this.projectMarkers();
     if (this.viewer && this.ready) {
       this.viewer.update();
       this.viewer.render();
     } else this.renderer.render(this.scene, this.camera);
-    if (this.ready) this.projectMarkers();
   }
 
   // Project the three anchors into canvas coordinates. Called every frame and
