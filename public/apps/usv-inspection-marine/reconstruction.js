@@ -328,6 +328,18 @@ export class ReconstructionView {
     this.controls.minDistance = size * 0.025;
     this.controls.maxDistance = size * 15;
     this.controls.update();
+    this.homeTarget = this.controls.target.clone();
+  }
+
+  clampView() {
+    if (this.mode !== "gaussian" || !this.homeTarget) return;
+    const maxPan = (this.metadata?.size || 6) * 0.08;
+    const delta = this.controls.target.clone().sub(this.homeTarget);
+    if (delta.length() <= maxPan) return;
+    const oldTarget = this.controls.target.clone();
+    delta.setLength(maxPan);
+    this.controls.target.copy(this.homeTarget).add(delta);
+    this.camera.position.add(this.controls.target.clone().sub(oldTarget));
   }
 
   zoom(factor) {
@@ -344,6 +356,7 @@ export class ReconstructionView {
     if (!this.alive) return;
     this.frame = requestAnimationFrame(() => this.draw());
     this.controls.update();
+    this.clampView();
     // 先写标记位置，再提交本帧画布，减少 DOM 与 WebGL 错一帧的感觉。
     if (this.ready) this.projectMarkers();
     if (this.viewer && this.ready) {

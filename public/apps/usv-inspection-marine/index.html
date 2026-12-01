@@ -5072,7 +5072,7 @@ const modelHelp = () =>
     : "拖动平移 · 点击模型后方向键平移 · Shift+方向键旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261203-sprite";
+  const local = "./reconstruction.bundle.js?v=20261203-clamp";
   // Prefer the bundle published with this page so the marker/scroll fixes ship
   // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
