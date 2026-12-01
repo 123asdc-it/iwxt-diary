@@ -100,6 +100,14 @@ export class ReconstructionView {
       typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
     canvas.style.touchAction = this.coarsePointer ? "pan-y" : "none";
     this.panMode = true;
+    // Arrow keys: pan by default, Shift/Ctrl/Cmd + arrow rotates. The canvas is
+    // focusable; focusing on pointerdown makes the keys work right after a click.
+    this.controls.listenToKeyEvents(canvas);
+    canvas.addEventListener(
+      "pointerdown",
+      () => canvas.focus({ preventScroll: true }),
+      { signal: this.abort.signal },
+    );
     this.resizeObserver = new ResizeObserver(() => {
       if (!this.alive) return;
       const { width, height } = canvas.parentElement.getBoundingClientRect();
