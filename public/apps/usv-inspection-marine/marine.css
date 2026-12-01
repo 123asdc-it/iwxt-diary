@@ -269,6 +269,18 @@ main {
   top: 0;
   will-change: transform;
 }
+/* Gaussian/sparse modes draw the numbered pins inside the WebGL canvas; the
+   DOM buttons remain as transparent hit targets for click and keyboard use. */
+.canvas-markers .model-marker,
+.canvas-markers .model-marker.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: transparent;
+}
+.canvas-markers .model-marker:focus-visible {
+  outline: 2px solid #64ddbf;
+}
 .model-marker.active {
   background: #77e5c8;
   color: #12362b;

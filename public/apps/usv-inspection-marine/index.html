@@ -2982,6 +2982,18 @@ main {
   top: 0;
   will-change: transform;
 }
+/* Gaussian/sparse modes draw the numbered pins inside the WebGL canvas; the
+   DOM buttons remain as transparent hit targets for click and keyboard use. */
+.canvas-markers .model-marker,
+.canvas-markers .model-marker.active {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: transparent;
+}
+.canvas-markers .model-marker:focus-visible {
+  outline: 2px solid #64ddbf;
+}
 .model-marker.active {
   background: #77e5c8;
   color: #12362b;
@@ -5060,7 +5072,7 @@ const modelHelp = () =>
     : "拖动平移 · 点击模型后方向键平移 · Shift+方向键旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261203-bankfront";
+  const local = "./reconstruction.bundle.js?v=20261203-sprite";
   // Prefer the bundle published with this page so the marker/scroll fixes ship
   // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
@@ -5389,6 +5401,7 @@ function selectDefect(i) {
     b.classList.toggle("active", +b.dataset.defect === i);
     b.setAttribute("aria-pressed", String(+b.dataset.defect === i));
   });
+  cloud?.setActiveMarker?.(i);
   $("#locateVideo").onclick = () => {
     playback.set(task.id, d.time);
     mode = "replay";
@@ -5513,6 +5526,7 @@ function bindModel() {
         reconstructionQuality,
       );
       instance.panMode = pan;
+      stage.classList.add("canvas-markers");
       cloud = instance;
     })
     .catch(() => {
