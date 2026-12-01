@@ -106,9 +106,46 @@ export class ReconstructionView {
     // Arrow keys: pan by default, Shift/Ctrl/Cmd + arrow rotates. The canvas is
     // focusable; focusing on pointerdown makes the keys work right after a click.
     this.controls.listenToKeyEvents(canvas);
+    this.controls.keys = { LEFT: "KeyA", UP: "KeyW", RIGHT: "KeyD", BOTTOM: "KeyS" };
+    this.controls.enablePan = false;
+    this.panOffset = { x: 0, y: 0 };
+    this._panPointer = null;
+    const panStart = (event) => {
+      if (!this._panMode) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      this._panPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      canvas.setPointerCapture(event.pointerId);
+      canvas.focus({ preventScroll: true });
+    };
+    const panMove = (event) => {
+      if (!this._panPointer || this._panPointer.id !== event.pointerId) return;
+      this.panOffset.x += event.clientX - this._panPointer.x;
+      this.panOffset.y += event.clientY - this._panPointer.y;
+      this._panPointer.x = event.clientX;
+      this._panPointer.y = event.clientY;
+      canvas.style.transform = `translate3d(${this.panOffset.x}px, ${this.panOffset.y}px, 0)`;
+    };
+    const panEnd = (event) => {
+      if (this._panPointer?.id === event.pointerId) this._panPointer = null;
+    };
+    canvas.addEventListener("pointerdown", panStart, { signal: this.abort.signal });
+    canvas.addEventListener("pointermove", panMove, { signal: this.abort.signal });
+    canvas.addEventListener("pointerup", panEnd, { signal: this.abort.signal });
+    canvas.addEventListener("pointercancel", panEnd, { signal: this.abort.signal });
     canvas.addEventListener(
-      "pointerdown",
-      () => canvas.focus({ preventScroll: true }),
+      "keydown",
+      (event) => {
+        const step = 40;
+        let dx = 0,
+          dy = 0;
+        if (event.key === "ArrowLeft") dx = step;
+        else if (event.key === "ArrowRight") dx = -step;
+        else if (event.key === "ArrowUp") dy = step;
+        else if (event.key === "ArrowDown") dy = -step;
+        else return;
+        event.preventDefault();
+        this.panBy(dx, dy);
+      },
       { signal: this.abort.signal },
     );
     this.resizeObserver = new ResizeObserver(() => {
@@ -134,6 +171,7 @@ export class ReconstructionView {
   }
 
   set panMode(value) {
+    this._panMode = value;
     this.controls.mouseButtons.LEFT = value
       ? THREE.MOUSE.PAN
       : THREE.MOUSE.ROTATE;
@@ -304,8 +342,17 @@ export class ReconstructionView {
     });
   }
 
+  panBy(dx, dy) {
+    this.panOffset.x += dx;
+    this.panOffset.y += dy;
+    this.renderer.domElement.style.transform = `translate3d(${this.panOffset.x}px, ${this.panOffset.y}px, 0)`;
+  }
+
   reset() {
     if (!this.metadata) return;
+    this.panOffset = { x: 0, y: 0 };
+    this._panPointer = null;
+    this.renderer.domElement.style.transform = "";
     const center = new THREE.Vector3(...this.metadata.center);
     const size = this.metadata.size;
     const aspect = this.camera.aspect || 1;
@@ -328,18 +375,6 @@ export class ReconstructionView {
     this.controls.minDistance = size * 0.025;
     this.controls.maxDistance = size * 15;
     this.controls.update();
-    this.homeTarget = this.controls.target.clone();
-  }
-
-  clampView() {
-    if (this.mode !== "gaussian" || !this.homeTarget) return;
-    const maxPan = (this.metadata?.size || 6) * 0.08;
-    const delta = this.controls.target.clone().sub(this.homeTarget);
-    if (delta.length() <= maxPan) return;
-    const oldTarget = this.controls.target.clone();
-    delta.setLength(maxPan);
-    this.controls.target.copy(this.homeTarget).add(delta);
-    this.camera.position.add(this.controls.target.clone().sub(oldTarget));
   }
 
   zoom(factor) {
@@ -356,7 +391,6 @@ export class ReconstructionView {
     if (!this.alive) return;
     this.frame = requestAnimationFrame(() => this.draw());
     this.controls.update();
-    this.clampView();
     // 先写标记位置，再提交本帧画布，减少 DOM 与 WebGL 错一帧的感觉。
     if (this.ready) this.projectMarkers();
     if (this.viewer && this.ready) {
