@@ -1240,23 +1240,10 @@ body[data-page="login"] #navigation {
 .archive-group {
   margin-bottom: 30px;
 }
-.archive-group-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-.archive-group-head h2 {
+.archive-group h2 {
   font-size: 20px;
   color: var(--text);
-}
-.archive-desc {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
-  margin-bottom: 16px;
-  max-width: 820px;
+  margin-bottom: 14px;
 }
 .file-grid {
   display: grid;

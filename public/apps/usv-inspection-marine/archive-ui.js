@@ -1,17 +1,7 @@
 // 原始数据按试验分组：青岛八月湖泊试验回放 / 汕尾马宫港试验
 const experiments = [
-  {
-    id: "qd",
-    name: "青岛八月湖泊试验回放",
-    meta: "2026.08.03 · 湖区定速与自主巡航",
-    desc: "八月青岛湖区试验的船载回放与影像截帧，视频与截帧来自同一次回放，用于说明航速、航迹与异常定位的原始依据。",
-  },
-  {
-    id: "sw",
-    name: "汕尾马宫港试验",
-    meta: "岸段重建素材",
-    desc: "汕尾马宫港岸段的 SFM 抽样点云与已有巡检报告，作为三维重建与固定报告的原始素材；点云场景与实际拍摄位置的对应关系仍待核对。",
-  },
+  { id: "qd", name: "青岛八月湖泊试验回放" },
+  { id: "sw", name: "汕尾马宫港试验" },
 ];
 
 const files = [
@@ -20,8 +10,7 @@ const files = [
     name: "船载试验回放",
     ext: "MP4",
     type: "video",
-    size: "约 24 秒",
-    source: "2026.08.03 · 青岛湖区试验回放",
+    size: "5.6 MB",
     url: "assets/trial-replay.mp4",
     thumb: "assets/trial-frame.jpg",
     icon: "play",
@@ -31,8 +20,7 @@ const files = [
     name: "船载影像截帧",
     ext: "JPG",
     type: "image",
-    size: "960 × 600",
-    source: "从上述试验回放截取",
+    size: "39 KB",
     url: "assets/trial-frame.jpg",
     thumb: "assets/trial-frame.jpg",
     icon: "camera",
@@ -42,8 +30,7 @@ const files = [
     name: "SFM 抽样点云素材",
     ext: "PLY",
     type: "cloud",
-    size: "约 3.1 MB",
-    source: "汕尾马宫港岸段 · 场景待核对",
+    size: "3.1 MB",
     url: "assets/shoreline-sfm-web.ply",
     icon: "model",
   },
@@ -52,8 +39,7 @@ const files = [
     name: "已有巡检报告素材",
     ext: "PDF",
     type: "document",
-    size: "原工程文档",
-    source: "汕尾马宫港试验 · 独立素材，与示例报告分开",
+    size: "159 KB",
     url: "assets/existing-report.pdf",
     icon: "report",
   },
@@ -64,17 +50,12 @@ function fileCard(f) {
     f.thumb
       ? `<img src="${f.thumb}" alt="${f.name}缩略图">`
       : icon(f.icon)
-  }<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.source}<br>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`;
+  }<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`;
 }
 
 function data() {
   return (
-    heading(
-      "DATA ARCHIVE / 04",
-      "原始数据",
-      "两次试验的原始材料，按试验分别归档。",
-      "",
-    ) +
+    heading("", "原始数据", "") +
     `<div class="file-filters"><div class="tabs" aria-label="文件类型筛选">${[
       ["all", "全部素材"],
       ["video", "视频"],
@@ -104,7 +85,7 @@ function renderFiles() {
     ? groups
         .map(
           (e) =>
-            `<section class="archive-group"><div class="archive-group-head"><h2>${e.name}</h2><span class="pill muted">${e.meta} · ${e.items.length} 份素材</span></div><p class="archive-desc">${e.desc}</p><div class="file-grid">${e.items.map(fileCard).join("")}</div></section>`,
+            `<section class="archive-group"><h2>${e.name}</h2><div class="file-grid">${e.items.map(fileCard).join("")}</div></section>`,
         )
         .join("")
     : '<div class="empty">没有找到匹配的素材，试试其他名称或分类。</div>';
