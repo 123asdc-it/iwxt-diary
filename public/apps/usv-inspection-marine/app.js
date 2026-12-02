@@ -40,7 +40,7 @@ const modelHelp = () =>
     : "拖动平移 · 点击模型后方向键平移 · Shift+方向键旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261203-place2";
+  const local = "./reconstruction.bundle.js?v=20261203-coords";
   // Prefer the bundle published with this page so the marker/scroll fixes ship
   // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
@@ -360,11 +360,16 @@ function bindMonitor() {
     v.load();
   };
 }
+function anchorText(i) {
+  const a = cloud?.metadata?.anchors?.[i];
+  if (!Array.isArray(a)) return "—";
+  return a.map((v) => Number(v).toFixed(2)).join(", ");
+}
 function selectDefect(i) {
   selected = i;
   const d = task.events[i];
   $("#defectDetail").innerHTML =
-    `<div class="defect-info"><span class="pill ${d.cls}">${d.level}</span><h3>${d.annotation || d.title}</h3><div class="data-pair"><span>标注编号</span><b>${d.id}</b></div><div class="data-pair"><span>视频位置</span><b>${clock(d.time)}</b></div><div class="defect-actions"><button class="button" id="locateVideo">定位视频</button><a class="button primary" href="#report">查看报告</a></div></div>`;
+    `<div class="defect-info"><span class="pill ${d.cls}">${d.level}</span><h3>${d.annotation || d.title}</h3><div class="data-pair"><span>标注编号</span><b>${d.id}</b></div><div class="data-pair"><span>视频位置</span><b>${clock(d.time)}</b></div><div class="data-pair"><span>标注坐标</span><b>${anchorText(i)}</b></div><div class="defect-actions"><button class="button" id="locateVideo">定位视频</button><a class="button primary" href="#report">查看报告</a></div></div>`;
   $$("[data-defect]").forEach((b) => {
     b.classList.toggle("active", +b.dataset.defect === i);
     b.setAttribute("aria-pressed", String(+b.dataset.defect === i));
@@ -539,6 +544,7 @@ function bindModel() {
                   instance?.setAnchor(i, { x: p[0], y: p[1], z: p[2] });
               });
             } catch {}
+            selectDefect(selected);
           }
           if (active)
             $("#pointCount").textContent =
