@@ -5080,7 +5080,7 @@ const modelHelp = () =>
     : "拖动平移 · 点击模型后方向键平移 · Shift+方向键旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261203-redball";
+  const local = "./reconstruction.bundle.js?v=20261203-place2";
   // Prefer the bundle published with this page so the marker/scroll fixes ship
   // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
@@ -5173,7 +5173,7 @@ function model() {
       )
       .join(
         "",
-      )}<span>${source[2]}</span></div><div class="model-toolbar"><div class="interaction-tabs"><button class="button small active" data-interaction="pan" aria-pressed="true">平移</button><button class="button small" data-interaction="rotate" aria-pressed="false">旋转</button></div><div class="viewer-actions">${reconstructionMode === "gaussian" ? `<button class="button small" id="modelQuality" title="轻量模型优先显示；完整模型保留全部高斯点">${reconstructionQuality === "quick" ? "载入完整模型" : "切回轻量模型"}</button>` : ""}<button class="icon-button" id="zoomOut" aria-label="缩小">−</button><button class="icon-button" id="zoomIn" aria-label="放大">＋</button><button class="button small" id="resetView">复位</button></div></div><div class="cloud-stage ${reconstructionMode === "gaussian" ? "has-model-preview" : ""}" id="cloudStage">${reconstructionMode === "gaussian" ? `<img id="modelPreview" class="model-preview" src="${window.INSPECTION_ASSET_ORIGIN}assets/reconstruction/preview.jpg" alt="模型预览，交互视图载入后可旋转与平移" fetchpriority="high"/>` : ""}<canvas id="cloudCanvas" tabindex="0" aria-label="三维点云，拖动平移，点击后方向键平移，Shift加方向键旋转，滚轮滚动页面，Ctrl加滚轮缩放"></canvas><div class="stage-label"><strong>${source[1]}</strong></div>${task.events.map((d, i) => `<button class="model-marker" data-defect="${i}" aria-label="演示标注 ${d.id} · ${d.annotation || d.title}" style="display:none">${i + 1}</button>`).join("")}<div class="cloud-status" id="cloudStatus">正在读取点云…</div><div class="model-help">${modelHelp()}</div></div><div class="model-footer"><span id="pointCount">PLY 读取中</span><span>${reconstructionMode === "gaussian" ? "3DGS 实景渲染" : "保留点云原色"}</span></div></section><div class="stack"><section class="panel"><div class="panel-head"><h2>缺陷详情</h2></div><div id="defectDetail"></div></section><section class="panel"><div class="panel-head"><h2>标注列表</h2></div><div class="defect-list">${task.events.map((d, i) => `<button class="defect-select" data-defect="${i}"><span class="number">${i + 1}</span><span><strong>${d.annotation || d.title}</strong><small>${d.id}</small></span></button>`).join("")}</div></section></div></div>`
+      )}<span>${source[2]}</span></div><div class="model-toolbar"><div class="interaction-tabs"><button class="button small active" data-interaction="pan" aria-pressed="true">平移</button><button class="button small" data-interaction="rotate" aria-pressed="false">旋转</button></div><div class="viewer-actions">${reconstructionMode === "gaussian" ? `<button class="button small" id="modelQuality" title="轻量模型优先显示；完整模型保留全部高斯点">${reconstructionQuality === "quick" ? "载入完整模型" : "切回轻量模型"}</button><button class="button small" id="placeMarker" aria-pressed="false" title="点击模型即可把当前标注放到该表面上">放置标注</button>` : ""}<button class="icon-button" id="zoomOut" aria-label="缩小">−</button><button class="icon-button" id="zoomIn" aria-label="放大">＋</button><button class="button small" id="resetView">复位</button></div></div><div class="cloud-stage ${reconstructionMode === "gaussian" ? "has-model-preview" : ""}" id="cloudStage">${reconstructionMode === "gaussian" ? `<img id="modelPreview" class="model-preview" src="${window.INSPECTION_ASSET_ORIGIN}assets/reconstruction/preview.jpg" alt="模型预览，交互视图载入后可旋转与平移" fetchpriority="high"/>` : ""}<canvas id="cloudCanvas" tabindex="0" aria-label="三维点云，拖动平移，点击后方向键平移，Shift加方向键旋转，滚轮滚动页面，Ctrl加滚轮缩放"></canvas><div class="stage-label"><strong>${source[1]}</strong></div>${task.events.map((d, i) => `<button class="model-marker" data-defect="${i}" aria-label="演示标注 ${d.id} · ${d.annotation || d.title}" style="display:none">${i + 1}</button>`).join("")}<div class="cloud-status" id="cloudStatus">正在读取点云…</div><div class="model-help">${modelHelp()}</div></div><div class="model-footer"><span id="pointCount">PLY 读取中</span><span>${reconstructionMode === "gaussian" ? "3DGS 实景渲染" : "保留点云原色"}</span></div></section><div class="stack"><section class="panel"><div class="panel-head"><h2>缺陷详情</h2></div><div id="defectDetail"></div></section><section class="panel"><div class="panel-head"><h2>标注列表</h2></div><div class="defect-list">${task.events.map((d, i) => `<button class="defect-select" data-defect="${i}"><span class="number">${i + 1}</span><span><strong>${d.annotation || d.title}</strong><small>${d.id}</small></span></button>`).join("")}</div></section></div></div>`
   );
 }
 function report() {
@@ -5496,6 +5496,50 @@ function bindModel() {
     instance?.dispose();
   };
   $("#resetView").onclick = () => instance?.reset();
+  // 放置模式：点模型就把当前标注钉在被点到的那个表面点上
+  let placing = false;
+  let downX = 0,
+    downY = 0;
+  const placeButton = $("#placeMarker");
+  const setPlacing = (on) => {
+    placing = on;
+    if (placeButton) {
+      placeButton.classList.toggle("active", on);
+      placeButton.setAttribute("aria-pressed", String(on));
+    }
+    canvas.style.cursor = on ? "crosshair" : "";
+    if (on) toast("点击模型上想要的位置，标注会贴在点到的表面上");
+  };
+  if (placeButton) placeButton.onclick = () => setPlacing(!placing);
+  canvas.addEventListener("pointerdown", (e) => {
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+  canvas.addEventListener("click", async (e) => {
+    if (!placing || !instance?.pickAt) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    try {
+      const point = await instance.pickAt(e.clientX, e.clientY);
+      if (!point) {
+        toast("这个位置没取到表面，换一处再点");
+        return;
+      }
+      instance.setAnchor(selected, point);
+      let saved = [];
+      try {
+        saved = JSON.parse(localStorage.getItem("usv-anchors") || "[]");
+      } catch {}
+      saved[selected] = [point.x, point.y, point.z];
+      localStorage.setItem("usv-anchors", JSON.stringify(saved));
+      toast(
+        `标注 ${selected + 1} 已放置：${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
+      );
+      console.log("anchor", selected, [point.x, point.y, point.z]);
+      selectDefect((selected + 1) % task.events.length);
+    } catch (error) {
+      toast("取点失败：" + (error.message || error));
+    }
+  });
   $("#zoomOut").onclick = () => instance?.zoom(1.15);
   $("#zoomIn").onclick = () => instance?.zoom(1 / 1.15);
   $$("[data-interaction]").forEach(
@@ -5525,6 +5569,16 @@ function bindModel() {
           if (active) {
             $("#modelPreview")?.remove();
             stage.classList.remove("has-model-preview");
+            instance?.loadPointCloud?.().catch(() => {});
+            try {
+              const saved = JSON.parse(
+                localStorage.getItem("usv-anchors") || "[]",
+              );
+              saved.forEach((p, i) => {
+                if (Array.isArray(p) && p.length === 3)
+                  instance?.setAnchor(i, { x: p[0], y: p[1], z: p[2] });
+              });
+            } catch {}
           }
           if (active)
             $("#pointCount").textContent =
