@@ -273,9 +273,30 @@ export class ReconstructionView {
       sprite.material.dispose();
     }
     this.markerSprites = [];
-    const anchors = this.metadata.surfaceAnchors || this.metadata.anchors;
-    const worldSize = (this.metadata.size || 6) * 0.027;
+    // surfaceAnchors are on the surface that is actually rendered along each
+    // marker's own ray (see scripts/compute_surface_anchors.py); metadata.anchors
+    // keeps the original centre anchors. Both lie on the same ray, so the static
+    // projection — and therefore the resting screen position — is unchanged.
+    const surface = this.metadata.surfaceAnchors;
+    const anchors = surface || this.metadata.anchors;
+    const baseSize = (this.metadata.size || 6) * 0.027;
+    // A sprite always faces the camera, so its on-screen size is
+    // worldSize * focal / depth. Surface anchors sit much closer to the eye than
+    // the centre anchors, so scale the world size by the depth ratio to keep
+    // every marker exactly the size it had before.
+    this.camera.updateMatrixWorld(true);
+    const eye = this.camera.position;
+    const viewDir = this.camera.getWorldDirection(new THREE.Vector3());
+    const depthOf = (p) =>
+      Math.max(
+        1e-3,
+        new THREE.Vector3(p[0], p[1], p[2]).sub(eye).dot(viewDir),
+      );
     this.markerSprites = anchors.map((p, i) => {
+      const reference = surface && this.metadata.anchors?.[i];
+      const worldSize = reference
+        ? baseSize * (depthOf(p) / depthOf(reference))
+        : baseSize;
       const material = new THREE.SpriteMaterial({
         map: this.createMarkerTexture(i + 1, false),
         transparent: true,
