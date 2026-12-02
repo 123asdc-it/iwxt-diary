@@ -40,7 +40,7 @@ const modelHelp = () =>
     : "拖动平移 · 点击模型后方向键平移 · Shift+方向键旋转 · 滚轮滚动页面 · Ctrl+滚轮缩放";
 function loadReconstructionModule() {
   if (reconstructionModule) return reconstructionModule;
-  const local = "./reconstruction.bundle.js?v=20261203-fog";
+  const local = "./reconstruction.bundle.js?v=20261203-nooverride";
   // Prefer the bundle published with this page so the marker/scroll fixes ship
   // together; the pinned CDN copy is only a last-resort fallback.
   const cdn = "https://cdn.jsdelivr.net/gh/123asdc-it/iwxt-diary@e45a718e2946cdf714db378267dbd1594a6ee941/public/apps/usv-inspection-marine/reconstruction.bundle.js";
@@ -490,12 +490,6 @@ function bindModel() {
         return;
       }
       instance.setAnchor(selected, point);
-      let saved = [];
-      try {
-        saved = JSON.parse(localStorage.getItem("usv-anchors") || "[]");
-      } catch {}
-      saved[selected] = [point.x, point.y, point.z];
-      localStorage.setItem("usv-anchors", JSON.stringify(saved));
       toast(
         `标注 ${selected + 1} 已放置：${point.x.toFixed(2)}, ${point.y.toFixed(2)}, ${point.z.toFixed(2)}`,
       );
@@ -535,15 +529,6 @@ function bindModel() {
             $("#modelPreview")?.remove();
             stage.classList.remove("has-model-preview");
             instance?.loadPointCloud?.().catch(() => {});
-            try {
-              const saved = JSON.parse(
-                localStorage.getItem("usv-anchors") || "[]",
-              );
-              saved.forEach((p, i) => {
-                if (Array.isArray(p) && p.length === 3)
-                  instance?.setAnchor(i, { x: p[0], y: p[1], z: p[2] });
-              });
-            } catch {}
             selectDefect(selected);
           }
           if (active)
