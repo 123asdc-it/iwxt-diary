@@ -74,7 +74,14 @@ export class ReconstructionView {
     this.renderer.setClearColor(0x0c1c26, 0);
     this.scene = new THREE.Scene();
     this.markerScene = new THREE.Scene();
-    this.markerSprites = [];
+    // 标注是场景内的立体红球：一盏环境光保证底色，一盏平行光做明暗，位置每帧跟到相机附近。
+    this.markerScene.add(new THREE.AmbientLight(0xffffff, 1.15));
+    this.markerLight = new THREE.DirectionalLight(0xffffff, 1.5);
+    this.markerScene.add(this.markerLight);
+    this.markerScene.add(this.markerLight.target);
+    this.markers = [];
+    this.markerGeometry = null;
+    this.markerRadius = 0;
     this.activeMarker = 0;
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.01, 1000);
     this.camera.up.set(0, 0, 1);
@@ -243,64 +250,48 @@ export class ReconstructionView {
     }
   }
 
-  createMarkerTexture(number, active) {
-    const size = 128;
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, size, size);
-    ctx.beginPath();
-    ctx.arc(64, 64, 53, 0, Math.PI * 2);
-    ctx.fillStyle = active ? "#77e5c8" : "#245e51";
-    ctx.fill();
-    ctx.lineWidth = 6;
-    ctx.strokeStyle = active ? "#b6ffe9" : "#83d8c2";
-    ctx.stroke();
-    ctx.fillStyle = active ? "#12362b" : "#edfff9";
-    ctx.font = "bold 62px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(String(number), 64, 67);
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    return texture;
-  }
-
+  // 标注为场景内的立体红球，位置即锚点（贴住岸面）；
+  // 明暗由跟随相机的平行光给出，看起来是实心球而不是贴图圆点。
   buildMarkers() {
-    for (const sprite of this.markerSprites) {
-      this.markerScene.remove(sprite);
-      sprite.material.map?.dispose();
-      sprite.material.dispose();
+    for (const mesh of this.markers) {
+      this.markerScene.remove(mesh);
+      mesh.material.dispose();
     }
-    this.markerSprites = [];
+    this.markers = [];
+    if (!this.markerGeometry)
+      this.markerGeometry = new THREE.SphereGeometry(1, 24, 16);
     const anchors = this.metadata.surfaceAnchors || this.metadata.anchors;
-    const worldSize = (this.metadata.size || 6) * 0.027;
-    this.markerSprites = anchors.map((p, i) => {
-      const material = new THREE.SpriteMaterial({
-        map: this.createMarkerTexture(i + 1, false),
-        transparent: true,
-        depthTest: false,
-        depthWrite: false,
-        sizeAttenuation: true,
+    this.markerRadius = (this.metadata.size || 6) * 0.017;
+    const centroid = new THREE.Vector3();
+    for (const p of anchors) centroid.add(new THREE.Vector3(p[0], p[1], p[2]));
+    centroid.multiplyScalar(1 / Math.max(1, anchors.length));
+    this.markerLight.target.position.copy(centroid);
+    this.markers = anchors.map((p) => {
+      const material = new THREE.MeshPhongMaterial({
+        color: 0xc22f26,
+        emissive: 0x2e0906,
+        specular: 0xffd9d2,
+        shininess: 80,
       });
-      const sprite = new THREE.Sprite(material);
-      sprite.position.set(...p);
-      sprite.scale.set(worldSize, worldSize, 1);
-      sprite.renderOrder = 999;
-      this.markerScene.add(sprite);
-      return sprite;
+      const mesh = new THREE.Mesh(this.markerGeometry, material);
+      mesh.position.set(p[0], p[1], p[2]);
+      mesh.scale.setScalar(this.markerRadius);
+      mesh.renderOrder = 999;
+      this.markerScene.add(mesh);
+      return mesh;
     });
     this.setActiveMarker(this.activeMarker);
   }
 
   setActiveMarker(index) {
-    if (!this.markerSprites.length) return;
+    if (!this.markers.length) return;
     this.activeMarker = index;
-    this.markerSprites.forEach((sprite, i) => {
-      const old = sprite.material.map;
-      sprite.material.map = this.createMarkerTexture(i + 1, i === index);
-      sprite.material.needsUpdate = true;
-      old?.dispose();
+    this.markers.forEach((mesh, i) => {
+      const on = i === index;
+      mesh.material.color.setHex(on ? 0xff4a38 : 0xc22f26);
+      mesh.material.emissive.setHex(on ? 0x7a1710 : 0x2e0906);
+      mesh.material.needsUpdate = true;
+      mesh.scale.setScalar(this.markerRadius * (on ? 1.22 : 1));
     });
   }
 
@@ -350,7 +341,11 @@ export class ReconstructionView {
       this.viewer.update();
       this.viewer.render();
     } else this.renderer.render(this.scene, this.camera);
-    if (this.ready && this.markerSprites.length) {
+    if (this.ready && this.markers.length) {
+      // 光跟着相机走，任何视角红球都是正面受光
+      this.markerLight.position
+        .copy(this.camera.position)
+        .add(new THREE.Vector3(0.6, -2.2, 1.6));
       this.renderer.autoClear = false;
       this.renderer.clearDepth();
       this.renderer.render(this.markerScene, this.camera);
@@ -388,10 +383,10 @@ export class ReconstructionView {
     this.controls.dispose();
     this.pointMesh?.geometry.dispose();
     this.pointMesh?.material.dispose();
-    for (const sprite of this.markerSprites) {
-      sprite.material.map?.dispose();
-      sprite.material.dispose();
+    for (const mesh of this.markers) {
+      mesh.material.dispose();
     }
+    this.markerGeometry?.dispose();
     const finish = () => {
       this.renderer.dispose();
       this.renderer.forceContextLoss();
