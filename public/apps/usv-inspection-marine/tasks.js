@@ -77,7 +77,7 @@ window.INSPECTION_TASKS = [
       time: 12 + t.offset,
       title: "疑似枯枝堆积",
       // 三维标注使用结构类名称；监控事件与固定报告保留原有描述。
-      annotation: "疑似裂缝带",
+      annotation: "疑似贯通裂缝",
       level: "优先复核",
       cls: "danger",
       note: "检查岸边枝条聚集范围，优先清理靠近航线的枯枝。",
