@@ -1916,6 +1916,27 @@ body[data-page="login"] #navigation {
   font-size: 14px;
   width: 210px;
 }
+.archive-group {
+  margin-bottom: 30px;
+}
+.archive-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.archive-group-head h2 {
+  font-size: 20px;
+  color: var(--text);
+}
+.archive-desc {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+  margin-bottom: 16px;
+  max-width: 820px;
+}
 .file-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4539,7 +4560,7 @@ window.INSPECTION_TASKS = [
       time: 12 + t.offset,
       title: "疑似枯枝堆积",
       // 三维标注使用结构类名称；监控事件与固定报告保留原有描述。
-      annotation: "疑似裂隙",
+      annotation: "疑似裂缝带",
       level: "优先复核",
       cls: "danger",
       note: "检查岸边枝条聚集范围，优先清理靠近航线的枯枝。",
@@ -5132,7 +5153,7 @@ function login() {
   return `<section class="login-layout"><div class="login-intro"><h1>每一次巡检，<br>都有迹可循。</h1><p>岸堤巡检与三维重建工作台</p><img src="assets/usv.png" alt="巡检无人船" loading="lazy" decoding="async"/></div><form id="loginForm" class="login-card"><h2>登录工作台</h2><label>账号<input name="account" autocomplete="username" value="demo" required></label><label>密码<input name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required></label><p id="loginError" class="error-text" role="alert"></p><button class="button primary" type="submit">登录 ${icon("arrow")}</button><small>演示账号 demo / 密码 123456</small></form></section>`;
 }
 function monitor() {
-  return `<div class="marine-toolbar"><label class="task-picker"><span>当前任务</span><select id="taskSelect" aria-label="选择巡检任务"><optgroup label="青岛试点">${tasks.map((t) => `<option value="${t.id}" ${t.id === task.id ? "selected" : ""}>${t.name} · ${t.subtitle}</option>`).join("")}</optgroup><optgroup label="汕尾马公港试点"><option disabled>暂无实测任务</option></optgroup></select></label><label class="demo-switch"><input id="demoToggle" type="checkbox" ${demo ? "checked" : ""}>演示数据</label><div class="mode-switch" aria-label="数据模式"><button data-mode="live" aria-pressed="${mode === "live"}">实时模式</button><button data-mode="replay" aria-pressed="${mode === "replay"}">历史回放</button></div><span class="pill muted" id="connectionState">演示在线</span><div class="control-spacer"></div><button class="button small" id="connectionToggle" ${!demo ? "disabled" : ""}>${offline ? "恢复演示设备" : "模拟离线"}</button><button class="button primary small" id="startMission">${demo ? "开始任务" : "下发真实任务"}</button></div>
+  return `<div class="marine-toolbar"><label class="task-picker"><span>当前任务</span><select id="taskSelect" aria-label="选择巡检任务"><optgroup label="青岛试点">${tasks.map((t) => `<option value="${t.id}" ${t.id === task.id ? "selected" : ""}>${t.name} · ${t.subtitle}</option>`).join("")}</optgroup><optgroup label="汕尾马宫港试验"><option disabled>暂无实测任务</option></optgroup></select></label><label class="demo-switch"><input id="demoToggle" type="checkbox" ${demo ? "checked" : ""}>演示数据</label><div class="mode-switch" aria-label="数据模式"><button data-mode="live" aria-pressed="${mode === "live"}">实时模式</button><button data-mode="replay" aria-pressed="${mode === "replay"}">历史回放</button></div><span class="pill muted" id="connectionState">演示在线</span><div class="control-spacer"></div><button class="button small" id="connectionToggle" ${!demo ? "disabled" : ""}>${offline ? "恢复演示设备" : "模拟离线"}</button><button class="button primary small" id="startMission">${demo ? "开始任务" : "下发真实任务"}</button></div>
   <div class="marine-workspace"><section class="panel route-panel"><div class="panel-head"><h2>航迹地图</h2><span class="map-heading">${task.mapUrl ? "上位机航迹" : "青岛 · 演示航迹"}</span><button class="button small" id="fitRoute">定位</button></div><div class="route-host" id="routeHost">${task.mapUrl ? `<iframe id="hostMap" title="上位机原版航迹页面" src="${esc(task.mapUrl)}"></iframe>` : `<div id="qingdaoMap" aria-label="青岛地图与演示航迹"></div><div id="mapLoading" class="map-loading">正在加载青岛地图…</div>`}<div class="map-north" aria-hidden="true">N<br>▲</div></div><div class="route-readout"><span>演示船位 <b id="positionValue">—</b></span><span id="mapSync">演示航迹</span></div></section>
   <section class="panel camera-panel"><div class="panel-head"><h2>${icon("camera")}云台监控</h2><div class="camera-actions"><button class="button small" id="toggleReplay">播放</button><button class="button small" id="restartReplay">重播</button><b id="replayTime">00:00</b><button class="button small" id="fullscreenReplay">全屏</button></div></div><div class="camera-view"><video id="trialVideo" muted playsinline preload="metadata" poster="${task.poster}" aria-label="演示云台视频"></video><div class="feed-tag" id="feedLabel"></div><div class="camera-offline" id="cameraOffline" hidden><strong>设备离线</strong><span>画面与设备数据已停止刷新</span></div></div></section>
   <section class="panel events-panel"><div class="panel-head"><h2>疑似异常</h2><span class="meta">${task.events.length} 条</span></div><div class="event-list">${task.events.map((e, i) => `<button class="event-item ${e.cls === "danger" ? "priority-event" : ""}" data-event="${i}"><span class="event-symbol">${e.cls === "danger" ? "△" : "·"}</span><span class="event-name"><strong>${e.title}</strong><small>${e.id}</small></span><span class="event-coordinates" title="演示航迹坐标"><span>${e.lat.toFixed(4)}° N</span><span>${e.lon.toFixed(4)}° E</span></span><span class="event-arrow">›</span></button>`).join("")}</div></section></div>
@@ -5757,18 +5778,36 @@ $("#logout").onclick = () => {
 
 </script>
     <script>
+// 原始数据按试验分组：青岛八月湖泊试验回放 / 汕尾马宫港试验
+const experiments = [
+  {
+    id: "qd",
+    name: "青岛八月湖泊试验回放",
+    meta: "2026.08.03 · 湖区定速与自主巡航",
+    desc: "八月青岛湖区试验的船载回放与影像截帧，视频与截帧来自同一次回放，用于说明航速、航迹与异常定位的原始依据。",
+  },
+  {
+    id: "sw",
+    name: "汕尾马宫港试验",
+    meta: "岸段重建素材",
+    desc: "汕尾马宫港岸段的 SFM 抽样点云与已有巡检报告，作为三维重建与固定报告的原始素材；点云场景与实际拍摄位置的对应关系仍待核对。",
+  },
+];
+
 const files = [
   {
+    exp: "qd",
     name: "船载试验回放",
     ext: "MP4",
     type: "video",
     size: "约 24 秒",
-    source: "2026.08.03 · 本地试验素材",
+    source: "2026.08.03 · 青岛湖区试验回放",
     url: "assets/trial-replay.mp4",
     thumb: "assets/trial-frame.jpg",
     icon: "play",
   },
   {
+    exp: "qd",
     name: "船载影像截帧",
     ext: "JPG",
     type: "image",
@@ -5779,30 +5818,41 @@ const files = [
     icon: "camera",
   },
   {
+    exp: "sw",
     name: "SFM 抽样点云素材",
     ext: "PLY",
     type: "cloud",
     size: "约 3.1 MB",
-    source: "原工程文件 · 场景待核对",
+    source: "汕尾马宫港岸段 · 场景待核对",
     url: "assets/shoreline-sfm-web.ply",
     icon: "model",
   },
   {
+    exp: "sw",
     name: "已有巡检报告素材",
     ext: "PDF",
     type: "document",
     size: "原工程文档",
-    source: "独立素材 · 与示例报告分开",
+    source: "汕尾马宫港试验 · 独立素材，与示例报告分开",
     url: "assets/existing-report.pdf",
     icon: "report",
   },
 ];
+
+function fileCard(f) {
+  return `<article class="panel file-card"><div class="file-thumb">${
+    f.thumb
+      ? `<img src="${f.thumb}" alt="${f.name}缩略图">`
+      : icon(f.icon)
+  }<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.source}<br>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`;
+}
+
 function data() {
   return (
     heading(
       "DATA ARCHIVE / 04",
       "原始数据",
-      "回到原始材料，查看每一个结果的来处。",
+      "两次试验的原始材料，按试验分别归档。",
       "",
     ) +
     `<div class="file-filters"><div class="tabs" aria-label="文件类型筛选">${[
@@ -5818,22 +5868,23 @@ function data() {
       )
       .join(
         "",
-      )}</div><label class="search">${icon("search")}<input id="fileSearch" type="search" placeholder="搜索素材名称…" aria-label="搜索素材名称" value=""></label></div><div class="file-grid" id="fileGrid"></div>`
+      )}</div><label class="search">${icon("search")}<input id="fileSearch" type="search" placeholder="搜索素材名称…" aria-label="搜索素材名称" value=""></label></div><div id="fileGrid"></div>`
   );
 }
+
 function renderFiles() {
-  const hits = files
-    .map((f, i) => ({ ...f, i }))
-    .filter(
-      (f) =>
-        (filter === "all" || f.type === filter) &&
-        f.name.toLowerCase().includes(query.toLowerCase()),
-    );
-  $("#fileGrid").innerHTML = hits.length
-    ? hits
+  const all = files.map((f, i) => ({ ...f, i }));
+  const match = (f) =>
+    (filter === "all" || f.type === filter) &&
+    f.name.toLowerCase().includes(query.toLowerCase());
+  const groups = experiments
+    .map((e) => ({ ...e, items: all.filter((f) => f.exp === e.id && match(f)) }))
+    .filter((e) => e.items.length);
+  $("#fileGrid").innerHTML = groups.length
+    ? groups
         .map(
-          (f) =>
-            `<article class="panel file-card"><div class="file-thumb">${f.thumb ? `<img src="${f.thumb}" alt="${f.name}缩略图">` : icon(f.icon)}<span class="file-type">${f.ext}</span></div><div class="file-detail"><h3>${f.name}</h3><p>${f.source}<br>${f.size}</p><div class="file-actions"><button class="button small" data-preview="${f.i}">${icon("eye")}查看</button><a class="button small" href="${f.url}" download>${icon("download")}下载</a></div></div></article>`,
+          (e) =>
+            `<section class="archive-group"><div class="archive-group-head"><h2>${e.name}</h2><span class="pill muted">${e.meta} · ${e.items.length} 份素材</span></div><p class="archive-desc">${e.desc}</p><div class="file-grid">${e.items.map(fileCard).join("")}</div></section>`,
         )
         .join("")
     : '<div class="empty">没有找到匹配的素材，试试其他名称或分类。</div>';
@@ -5841,11 +5892,13 @@ function renderFiles() {
     (b) => (b.onclick = () => previewFile(Number(b.dataset.preview))),
   );
 }
+
 function dialog(title, content) {
   $("#dialogTitle").textContent = title;
   $("#dialogBody").innerHTML = content;
   $("#previewDialog").showModal();
 }
+
 function previewFile(i) {
   const f = files[i];
   if (f.type === "cloud") {
@@ -5862,6 +5915,7 @@ function previewFile(i) {
         : `<iframe title="已有报告 PDF" src="${f.url}"></iframe>`,
   );
 }
+
 $("#closeDialog").onclick = () => $("#previewDialog").close();
 $("#previewDialog").addEventListener("close", () =>
   $("#dialogBody").replaceChildren(),
