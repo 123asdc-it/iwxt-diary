@@ -20,6 +20,13 @@ const siteCssVersion = createHash('sha256')
 
 const tutorials = [
   {
+    slug: 'jody',
+    title: '一辆车，两个编号',
+    summary: 'JODY · 进桥洞时是 07 号，出来就成了 19 号。要是隔壁车道也有一辆同款车，怎么认出原来那辆？',
+    detail: '中文视频 · 5 章 · 3 分 58 秒',
+    cover: 'uploads/covers/9c29ea843b3201064cf27c065685346a17648b3fccd7006d1c74c0a824d32f69.jpg',
+  },
+  {
     slug: 'relift-3d',
     title: 'ReLift：从像素轨迹到三维轨迹修复',
     summary: '从像素、相机和深度学起，逐步操作遮挡缺口、三维抬升与时空修复。',

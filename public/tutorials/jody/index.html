@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一辆车，两个编号 · JODY - iwxt 日记本</title>
+<meta name="description" content="进桥洞时是 07 号，出来就成了 19 号。要是隔壁车道也有一辆同款车，怎么认出原来那辆？">
+<meta name="theme-color" content="#fbfaf6">
+<meta property="og:title" content="一辆车，两个编号 · JODY">
+<meta property="og:image" content="https://iwxt.cn/uploads/covers/9c29ea843b3201064cf27c065685346a17648b3fccd7006d1c74c0a824d32f69.jpg">
+<meta property="og:description" content="进桥洞时是 07 号，出来就成了 19 号。要是隔壁车道也有一辆同款车，怎么认出原来那辆？">
+<link rel="canonical" href="https://iwxt.cn/tutorials/jody/">
+<link rel="icon" href="../../favicon.svg">
+<style>
+*{box-sizing:border-box}
+body{max-width:1024px;margin:auto;background:#fbfaf6;color:#142f2b;font:17px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+a,select,summary{font:inherit;border:0;background:none;color:#20594b;text-decoration:none;cursor:pointer}
+a:hover,summary:hover{text-decoration:underline}
+header,footer,.row,nav a{display:flex;align-items:center;justify-content:space-between}
+header{height:55px;font-size:15px}
+main,header{margin:0 4%}
+video{display:block;width:100%;aspect-ratio:16/9;background:#101b22;max-height:76svh}
+small{display:block;margin:24px 0 0;font-size:14px;color:#547069;letter-spacing:.035em}
+h1{font:700 clamp(29px,3vw,36px)/1.35 "Songti SC",STSong,serif;margin:6px 0 10px;letter-spacing:.04em}
+p{margin:0 0 22px;color:#354743}
+.row{position:relative;border-block:1px solid #d9ddd7;font-size:16px;align-items:flex-start}
+details{width:100%}summary{width:max-content;line-height:56px;font-weight:500}
+select{position:absolute;top:6px;right:0;height:44px}
+nav a{justify-content:flex-start;min-height:49px;gap:16px;border-top:1px solid #e1e5de}
+nav span{font:15px ui-monospace,monospace;color:#67756e}
+nav a[aria-current]{font-weight:700}
+footer{gap:18px;justify-content:flex-start;margin:22px 0 14px;font-size:15px;flex-wrap:wrap}
+aside{font-size:14px;color:#586b61;padding-bottom:36px}
+#fail{padding:12px 5%;color:#93401a}#fail a{text-decoration:underline}
+@media(max-width:640px){main,header{margin:0 5.6%}body{font-size:16px}footer{font-size:14px;justify-content:space-between;gap:6px}aside{font-size:13px}video{max-height:100svh}}
+</style>
+</head>
+<body>
+<header><a href="../../">← iwxt 日记本</a><a href="../">全部教程</a></header>
+<video id="film" controls playsinline webkit-playsinline preload="metadata" poster="../../uploads/covers/9c29ea843b3201064cf27c065685346a17648b3fccd7006d1c74c0a824d32f69.jpg" aria-label="一辆车，两个编号，中文讲解和字幕" src="jody-720p.mp4?v=2"></video>
+<p id="fail" hidden>暂时无法播放，请<a href="jody-720p.mp4?v=2">直接打开视频</a>。</p>
+<main>
+<small>JODY · 动态场景重建　/　03:58</small>
+<h1>一辆车，两个编号</h1>
+<p>进桥洞时是 07 号，出来就成了 19 号。要是隔壁车道也有一辆同款车，怎么认出原来那辆？</p>
+<div class="row">
+<details><summary>5 个章节</summary>
+<nav aria-label="视频章节">
+<a href="jody-720p.mp4?v=2#t=0" data-start="0"><span>00:00</span>消失的 07 号</a>
+<a href="jody-720p.mp4?v=2#t=44.74" data-start="44.74"><span>00:45</span>两段轨迹，一辆车</a>
+<a href="jody-720p.mp4?v=2#t=89.24" data-start="89.24"><span>01:29</span>把车放回原来的画面</a>
+<a href="jody-720p.mp4?v=2#t=143.2" data-start="143.2"><span>02:23</span>认不准的时候</a>
+<a href="jody-720p.mp4?v=2#t=194.6" data-start="194.6"><span>03:15</span>认对了，怎么还会漏？</a>
+</nav>
+</details>
+<select aria-label="播放速度" id="speed"><option value=".9">0.9×</option><option selected value="1">1.0×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+</div>
+<footer>
+<a href="https://arxiv.org/html/2612.24861v1">读论文 ↗</a><a href="https://princeton-computational-imaging.github.io/JODY/">作者项目 ↗</a><a href="jody-720p.mp4?v=2">打开 MP4 ↗</a><a href="jody-720p.mp4?v=2" download="JODY.mp4">下载</a>
+</footer>
+<aside>画面为教学示意，旁白由 AI 合成。实验数据来自 JODY 原论文第 4.1 节及表 3。</aside>
+</main>
+<script>
+const film=document.querySelector('#film'),speed=document.querySelector('#speed'),chapters=[...document.querySelectorAll('[data-start]')];
+const fail=document.querySelector('#fail');
+film.addEventListener('error',()=>fail.hidden=false);
+film.addEventListener('playing',()=>fail.hidden=true);
+speed.onchange=()=>film.playbackRate=Number(speed.value);
+function highlight(){
+ let active=chapters[0];
+ for(const link of chapters)if(film.currentTime+.01>=Number(link.dataset.start))active=link;
+ for(const link of chapters)if(link===active)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');
+}
+let target=null;
+function seek(){if(target!==null&&film.readyState>=1){film.currentTime=target;target=null}}
+film.addEventListener('loadedmetadata',seek);
+film.addEventListener('timeupdate',highlight);highlight();
+for(const link of chapters)link.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ e.preventDefault();target=Number(link.dataset.start);seek();
+ film.scrollIntoView({block:'nearest'});film.play().catch(()=>{fail.hidden=false});
+};
+</script>
+</body>
+</html>
