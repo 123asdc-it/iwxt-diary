@@ -30,9 +30,22 @@ def fetch(digest):
     return local
 
 
+def inline_reader():
+    # Let the shelf and chapter list open on the first response, even on a slow link.
+    page = TARGET.parent / "index.html"
+    reader = (page.parent / "reader.js").read_text(encoding="utf-8")
+    html = page.read_text(encoding="utf-8")
+    if "</script" in reader.lower():
+        raise ValueError("Unsafe inline reader")
+    tag = r'<script fetchpriority="high" [^>]*src="\./reader\.js\?v=[a-f0-9]+"></script>'
+    html = re.sub(tag, lambda _: "<script>\n" + reader + "\n</script>", html)
+    page.write_text(html, encoding="utf-8")
+
+
 def main():
     if not (TARGET.parent / "reader.js").exists():
         raise RuntimeError("Run npm run build first")
+    inline_reader()
     CACHE.mkdir(parents=True, exist_ok=True)
     manifest = (ROOT / "data/review-media.sha256").read_text().splitlines()
     with ThreadPoolExecutor(max_workers=6) as pool:
