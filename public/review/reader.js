@@ -259,7 +259,7 @@ function handout(keys){
  }else{
   const [eid,idx]=k.split('_'),e=books[eid],r=e.qs[idx];
   label=refTitle(e);source=r[0]+(e.dm?' 题':'')+(r[1]?'　'+r[1]+' 分':'');
-  text=(Array.isArray(r[2])?r[2]:[r[2]]).map(b=>typeof b==='string'?'<p>'+esc(b)+'</p>':`<img loading="lazy" class="figure" width="${window.PICS[b[0]][0]}" height="${window.PICS[b[0]][1]}" src="${base}题图/${esc(b[0])}" alt="${esc(source)}原题">`).join('');
+  text=(Array.isArray(r[2])?r[2]:[r[2]]).map(b=>typeof b==='string'?'<p>'+esc(b)+'</p>':`<img loading="lazy" class="figure" role="button" tabindex="0" aria-haspopup="dialog" width="${window.PICS[b[0]][0]}" height="${window.PICS[b[0]][1]}" src="${base}题图/${esc(b[0])}" alt="${esc(source)}原题">`).join('');
   key=r[3];why=r[4];fig=(r[6]||'').replace(/clip(\d+)/g,`frag${i}_$1`);
   proof=external(file(e.book,r[7]||e.page||1),e.dm?'教材原页'+I('out',15):'原卷'+I('out',15))+(r[5]?external(file(...r[5]),'附答或批注'+I('out',15)):'');
   status=e.dm?'参考题解':r[5]?'参考解答与附答':'参考解答（非官方）'
@@ -497,7 +497,58 @@ function zoomRead(on,x,y){
  if(on){s.scrollLeft=fx*im.clientWidth-(x?x-box.x:box.width/2);s.scrollTop=fy*im.clientHeight-(y?y-box.y:box.height/2)}
  else s.scrollTo(0,0);infoBar()
 }
+function showQuestionImage(image){
+ const stage=document.createElement('dialog')
+ stage.className='questionPreview'
+ stage.setAttribute('aria-label',image.alt||'题目大图')
+ stage.innerHTML=actBtn('dismiss','关闭大图','cross')
+ const copy=document.createElement('img')
+ const bounds=image.getBoundingClientRect()
+ const w=image.naturalWidth||Number(image.getAttribute('width'))
+ const h=image.naturalHeight||Number(image.getAttribute('height'))
+ copy.alt=image.alt
+ copy.width=w
+ copy.height=h
+ copy.src=image.currentSrc||image.src
+ stage.style.setProperty('--ratio',String(w/h))
+ stage.style.setProperty('--limit',Math.max(w*1.15,bounds.width*1.7)+'px')
+ const frame=document.createElement('div')
+ frame.append(copy)
+ stage.append(frame)
+ stage.addEventListener('click',()=>stage.close())
+ stage.onclose=()=>stage.remove()
+ document.body.append(stage)
+ stage.showModal()
+ // Offer extra magnification only if fitting the whole image leaves small text.
+ if(innerWidth<=700||copy.clientWidth<bounds.width*1.12){
+  const more=document.createElement('button')
+  more.type='button'
+  more.className='detailZoom'
+  function label(big){
+   more.innerHTML=I(big?'fit':'zoom',20)
+   more.title=big?'查看整题':'放大细节'
+   more.setAttribute('aria-label',more.title)
+  }
+  label(false)
+  more.onclick=e=>{
+   e.stopPropagation()
+   label(frame.classList.toggle('detail'))
+   frame.scrollTo(0,0)
+  }
+  stage.append(more)
+ }
+ if(!reduced.matches){
+  const box=copy.getBoundingClientRect()
+  const x=bounds.left+bounds.width/2-innerWidth/2
+  const y=bounds.top+bounds.height/2-innerHeight/2
+  const scale=Math.min(1,bounds.width/box.width)
+  stage.animate([{opacity:.7,transform:'translate('+x+'px,'+y+'px) scale('+scale+')'},
+   {opacity:1,transform:'none'}],{duration:190,easing:'cubic-bezier(.2,.72,.16,1)'})
+ }
+}
+
 function showZoom(image,x,y){
+ if(image.closest('.exercise'))return showQuestionImage(image)
  const stage=document.createElement('dialog');
  stage.className='zoom';stage.innerHTML=actBtn('dismiss','关闭大图','cross')+'<div><img alt="原图"></div>';
  const r=image.getBoundingClientRect(),el=$('div',stage),target=$('img',stage);
@@ -549,6 +600,9 @@ document.addEventListener('focusin',e=>{if(e.target.id==='num')e.target.select()
 document.addEventListener('focusout',e=>{if(e.target.id==='num'&&reader)e.target.value=reader.p});
 document.addEventListener('keydown',e=>{
  if($('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.exercise img.figure')){
+  e.preventDefault();if(!e.repeat)showQuestionImage(e.target);return
+ }
  if(e.target.id==='num'){
   if(e.key==='Enter'){e.preventDefault();let n=Number(e.target.value);e.target.blur();if(Number.isInteger(n)&&n>0)jumpInBook(n)}
   if(e.key==='Escape')e.target.blur();return
