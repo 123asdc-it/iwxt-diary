@@ -324,9 +324,9 @@ function findFiles(){
 
 
 
-let reader=null,observe=null;
+let reader=null;
 function closeTools(){
- if(observe){observe.disconnect();observe=null}
+ cancelAnimationFrame(scrollTick);scrollTick=0
  document.querySelectorAll('dialog').forEach(d=>d.remove());
  reader=null
 }
@@ -348,13 +348,15 @@ function openReader(a,j,slot,from){
  let dest=saved.get(route);
  let p=Math.min(N,Math.max(1,from==="408"?start:dest?.n||storedPage(route)||start));
  if(dest?.mode&&scan)mode=dest.mode;
- reader={key,k,entry:start,gallery,N,p,title,back,alt,scan,photo,mode,zoom:false};
+ const book=scan&&!f.slides&&N>1;
+ reader={key,k,entry:start,book,chapter:isChap,trail:dest?.trail?.slice()||[],gallery,N,p,title,back,alt,scan,photo,mode,zoom:false};
  document.title=title+' · '+(C[f.c]?.short||'复习资料');
  const flip=(scan||photo)&&N>1;
  return `<div class="reading"><header class="tools">
  <div class="leave">${link(back,I('back',21)+'<span>返回</span>','previous')}
  ${flip?actBtn('index','浏览各页','grid'):''}</div>
  <div class="readerName">${esc(title)}</div>
+ ${book?'<button type="button" data-act="rewind" class="rewind" hidden></button>':''}
  ${flip?`<div class="pager">${actBtn('prev','上一页','prev')}<span><input id="num" inputmode="numeric" aria-label="跳到页码" value="${p}" maxlength="5" style="width:${Math.max(2,String(N).length)+.75}ch"> / ${N}</span>${actBtn('next','下一页','next')}</div>`:''}
  <div class="toolsEnd">${scan&&N>1?actBtn('mode','连续阅读','pages'):''}${scan||photo?actBtn('zoom','放大','zoom'):''}<a id="original" aria-label="打开原件" title="打开原件" href="${esc(file(gallery[p-1]||k,gallery.length?1:p))}" target="_blank" rel="noopener">${I('out',21)}</a></div></header>
  <div id="surface" data-mode="${mode}">${mode==='text'?(f.ext==='mp4'?`<video controls playsinline preload="metadata" src="${esc(file(k))}"></video>`:flow(k,entry,a,j)):''}</div></div>`
@@ -363,8 +365,89 @@ function storedPage(s){
  try{return Number(sessionStorage.getItem('book5:'+s))||0}catch{return 0}
 }
 function imageURL(n){return reader.photo?src(reader.gallery[n-1]||reader.k):src(reader.key,n)}
+// A book can have hundreds of pages. Use the same point in the viewport in
+// both scroll directions, even when two sheets are visible at the same time.
+let scrollTick=0
+function readScroll(){
+ const r=reader
+ if(!r||r.mode!=='long'||r.aligned===scrollY)return
+ r.aligned=null
+ const sheets=r.sheets
+ if(!sheets?.length)return
+ const bar=$('.tools').offsetHeight
+ const line=bar+Math.min((innerHeight-bar)*.4,sheets[0].clientWidth*.7)
+ let lo=0,hi=sheets.length-1
+ while(lo<hi){
+  const mid=(lo+hi)>>1
+  if(sheets[mid].getBoundingClientRect().bottom+7<line)lo=mid+1
+  else hi=mid
+ }
+ const page=scrollY<=1?1:scrollY+innerHeight>=document.documentElement.scrollHeight-1?r.N:lo+1
+ if(page!==r.p){r.p=page;infoBar()}
+}
+window.addEventListener('scroll',()=>{
+ if(reader?.mode!=='long'||scrollTick)return
+ scrollTick=requestAnimationFrame(()=>{scrollTick=0;readScroll()})
+},{passive:true})
+function placeInBook(r,offset=0){
+ const img=r.sheets?.[r.p-1]
+ if(!img)return
+ const bounds=img.getBoundingClientRect()
+ const y=scrollY+bounds.top-$('.tools').offsetHeight-10+offset*bounds.height
+ window.scrollTo({top:Math.max(0,y),behavior:'instant'})
+ r.aligned=scrollY
+}
+function readingOffset(r){
+ if(r.mode!=='long')return 0
+ const bounds=r.sheets?.[r.p-1]?.getBoundingClientRect()
+ return bounds?.height?($('.tools').offsetHeight+10-bounds.top)/bounds.height:0
+}
+function sizeBook(r){
+ // Keep the final sheet reachable at the same top position on tall screens.
+ const last=r.sheets[r.N-1]
+ last.parentElement.style.paddingBottom=Math.max(0,innerHeight-$('.tools').offsetHeight-last.offsetHeight-80)+'px'
+}
+window.addEventListener('resize',()=>{
+ if(reader?.mode!=='long'||!reader.sheets)return
+ const r=reader
+ sizeBook(r)
+ if(r.width!==innerWidth){r.width=innerWidth;placeInBook(r)}
+})
+function returnPoint(r){
+ if(!r?.book)return null
+ const point=r.trail.at(-1)
+ if(point&&point.p!==r.p)return point
+ return r.chapter && r.entry!==r.p ? {p:r.entry,offset:0}:null
+}
+function jumpInBook(n){
+ const r=reader
+ if(!r)return
+ const to=Math.min(r.N,Math.max(1,Math.round(n)||r.p))
+ if(r.book&&to!==r.p){
+  r.trail.push({p:r.p,offset:readingOffset(r)})
+  if(r.trail.length>20)r.trail.shift()
+ }
+ turn(to)
+}
+function rewindBook(){
+ const r=reader,point=returnPoint(r)
+ if(!point)return
+ if(point===r.trail.at(-1))r.trail.pop()
+ else r.trail.length=0
+ turn(point.p)
+ if(r.mode==='long'&&point.offset)placeInBook(r,point.offset)
+}
+function showReturnPoint(r){
+ const button=$('.tools .rewind')
+ if(!button)return
+ const point=returnPoint(r)
+ button.hidden=!point
+ if(point)button.textContent='回到第 '+point.p+' 页'
+}
+
 function infoBar(){
  let r=reader;if(!r)return;
+ showReturnPoint(r);
  if($('#num')&&document.activeElement!==$('#num'))$('#num').value=r.p;
  for(let [id,disabled] of [['prev',r.p<=1],['next',r.p>=r.N]]){
  const b=$('[data-act="'+id+'"]');if(b)b.disabled=disabled
@@ -378,7 +461,7 @@ function turn(n,animate=true){
  const r=reader;if(!r)return;
  let from=r.p;r.p=Math.max(1,Math.min(Math.round(n)||from,r.N));infoBar();
  const s=$('#surface');
- if(r.mode==='long'){const page=$('#sheet'+r.p);if(page)window.scrollTo(0,Math.max(0,scrollY+page.getBoundingClientRect().top-$('.tools').offsetHeight-10));return}
+ if(r.mode==='long'){placeInBook(r);return}
  if(r.mode!=='one'&&r.mode!=='image')return;
  if(r.zoom)zoomRead(false);
  const url=imageURL(r.p);
@@ -389,20 +472,17 @@ function turn(n,animate=true){
 }
 function setupReader(state){
  let r=reader,s=$('#surface');if(!r)return;
- observe?.disconnect();s.dataset.mode=r.mode;r.zoom=false;s.classList.remove('big');
+ cancelAnimationFrame(scrollTick);scrollTick=0;r.sheets=null;s.dataset.mode=r.mode;r.zoom=false;s.classList.remove('big');
  if(r.mode==='text'){
   let node=$('#sheet'+r.entry);
   if(state)window.scrollTo(0,state.top);else if(node&&r.entry>1)window.scrollTo(0,Math.max(0,node.getBoundingClientRect().top+scrollY-$('.tools').offsetHeight-10));return
  }
  if(r.mode==='long'){
-  s.innerHTML=`<div class="scans">${FORMAT[r.key].map(([w,h],idx)=>`<img class="scan" id="sheet${idx+1}" data-n="${idx+1}" width="${w}" height="${h}" loading="${idx+1===r.p?'eager':'lazy'}" alt="第 ${idx+1} 页" src="${src(r.key,idx+1)}">`).join('')}</div>`;
-  if(state?.mode==='long'&&state.top!=null&&variant!=='408')window.scrollTo(0,state.top);else turn(r.p,false);
-  observe=new IntersectionObserver(items=>{
-   if(r!==reader||r.mode!=='long')return;
-   const target=items.filter(x=>x.isIntersecting).sort((u,v)=>Math.abs(u.boundingClientRect.top)-Math.abs(v.boundingClientRect.top))[0];
-   if(target){r.p=+target.target.dataset.n;infoBar()}
-  },{rootMargin:'-18% 0px -45% 0px',threshold:0});
-  $$('.scan',s).forEach(el=>observe.observe(el));infoBar()
+  s.innerHTML=`<div class="scans">${FORMAT[r.key].map(([w,h],idx)=>`<img class="scan" style="aspect-ratio:${w}/${h}" id="sheet${idx+1}" data-n="${idx+1}" width="${w}" height="${h}" loading="${idx+1===r.p?'eager':'lazy'}" alt="第 ${idx+1} 页" src="${src(r.key,idx+1)}">`).join('')}</div>`;
+  r.sheets=$$('.scan',s);r.width=innerWidth
+  sizeBook(r)
+  placeInBook(r,state?.mode==='long'&&variant!=='408'?state.offset:0)
+  infoBar()
  }else{
   window.scrollTo(0,0);turn(r.p,false)
  }
@@ -427,7 +507,9 @@ function showZoom(image,x,y){
 function thumbs(){
  const d=document.createElement('dialog'),r=reader;
  d.className='thumbs';d.setAttribute('aria-label','浏览各页');
- d.innerHTML=`<header><strong>${esc(r.title)}</strong>${actBtn('dismiss','关闭缩略图','cross')}</header><div>${Array.from({length:r.N},(_,i)=>`<button class="${i+1===r.p?'now':''}" data-pick="${i+1}"><img loading="lazy" alt="" src="${esc(imageURL(i+1))}">${i+1}</button>`).join('')}</div>`;
+ const rewind=$('.tools .rewind')
+ const shortcut=rewind&&!rewind.hidden?rewind.outerHTML:''
+ d.innerHTML=`<header>${shortcut}<strong>${esc(r.title)}</strong>${actBtn('dismiss','关闭缩略图','cross')}</header><div>${Array.from({length:r.N},(_,i)=>`<button class="${i+1===r.p?'now':''}" data-pick="${i+1}"><img loading="lazy" alt="" src="${esc(imageURL(i+1))}">${i+1}</button>`).join('')}</div>`;
  document.body.appendChild(d);d.onclose=()=>d.remove();d.showModal();$('.now',d).scrollIntoView({block:'center'});d.addEventListener('click',e=>{if(e.target===d)d.close()})
 }
 let touch=null,lastWheel=0,wheelDelta=0;
@@ -450,8 +532,9 @@ document.addEventListener('click',e=>{
  let action=e.target.closest('[data-act]')?.dataset.act;
  if(action==='dismiss'){$('dialog[open]')?.close();return}
  if(!reader)return;
- if(e.target.closest('[data-pick]')){let n=+e.target.closest('[data-pick]').dataset.pick;$('dialog[open]').close();turn(n);return}
- if(action==='prev'||action==='next')turn(reader.p+(action==='prev'?-1:1));
+ if(action==='rewind'){$('dialog.thumbs[open]')?.close();rewindBook();return}
+ if(e.target.closest('[data-pick]')){let n=+e.target.closest('[data-pick]').dataset.pick;$('dialog[open]').close();jumpInBook(n);return}
+ if(action==='prev'||action==='next'){readScroll();turn(reader.p+(action==='prev'?-1:1))}
  if(action==='index')thumbs();
  if(action==='mode'){reader.mode=reader.mode==='one'?'long':'one';setupReader()}
  if(action==='zoom')zoomRead(!reader.zoom);
@@ -467,7 +550,7 @@ document.addEventListener('focusout',e=>{if(e.target.id==='num'&&reader)e.target
 document.addEventListener('keydown',e=>{
  if($('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target.id==='num'){
-  if(e.key==='Enter'){let n=Number(e.target.value);e.target.blur();turn(n)}
+  if(e.key==='Enter'){e.preventDefault();let n=Number(e.target.value);e.target.blur();if(Number.isInteger(n)&&n>0)jumpInBook(n)}
   if(e.key==='Escape')e.target.blur();return
  }
  if(e.target.matches('input,textarea,select'))return;
@@ -481,7 +564,11 @@ document.addEventListener('keydown',e=>{
  if(!reader||!['one','long'].includes(reader.mode)||reader.zoom)return;
  const moves={ArrowLeft:-1,ArrowRight:1};
  if(reader.mode==='one')Object.assign(moves,{ArrowUp:-1,ArrowDown:1,PageUp:-1,PageDown:1,Home:-reader.N,End:reader.N,' ':e.shiftKey?-1:1});
- if(moves[e.key]!=null&&!(e.key===' '&&e.target.matches('button'))){e.preventDefault();turn(reader.p+moves[e.key])}
+ if(moves[e.key]!=null&&!(e.key===' '&&e.target.matches('button'))){
+  e.preventDefault();readScroll()
+  const n=reader.p+moves[e.key]
+  if(e.key==='Home'||e.key==='End')jumpInBook(n);else turn(n)
+ }
 });
 
 
@@ -492,7 +579,8 @@ const saved=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 history.scrollRestoration='manual';
 function snapshot(){
  if(!route)return;
- saved.set(route,{top:scrollY,opened:$$('details').map(x=>x.open),term:$('#term')?.value,filter:$('.filters .on')?.dataset.filter,n:reader?.p,mode:reader?.mode})
+ readScroll()
+ saved.set(route,{trail:reader?.trail?.slice(),offset:reader?readingOffset(reader):0,top:scrollY,opened:$$('details').map(x=>x.open),term:$('#term')?.value,filter:$('.filters .on')?.dataset.filter,n:reader?.p,mode:reader?.mode})
 }
 function leave(to){
  if(history.state?.from===to){history.back();return}
