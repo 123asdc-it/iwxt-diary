@@ -175,6 +175,7 @@ function drawer({ config, entries, months, tags }) {
   <nav class="drawer-nav">
     <a href="${home}">${icon('home')}<span>主页</span></a>
     <a href="${checkin}">${icon('check')}<span>每日打卡</span></a>
+    <a href="${pathUrl(config.basePath, 'review/')}">${icon('archive')}<span>期末复习</span></a>
     <a href="${tutorial}">${icon('book')}<span>交互教程</span></a>
     <a href="${pathUrl(config.basePath, 'apps/cs-atlas/')}">${icon('book')}<span>计算机知识图谱</span></a>
     <a href="${pathUrl(config.basePath, 'apps/usv-inspection/')}">${icon('circle')}<span>巡检演示</span></a>
@@ -197,6 +198,7 @@ function appbar(config, { homePage = false, checkinPage = false, tutorialsPage =
   <button class="appbar-icon" type="button" data-open-drawer aria-label="打开导航菜单">${icon('menu')}</button>
   <a class="site-title" href="${pathUrl(config.basePath)}">${escapeHtml(config.title)}</a>
   <div class="appbar-spacer"></div>
+  <a class="appbar-write-button appbar-review-button" href="${pathUrl(config.basePath, 'review/')}" aria-label="期末复习">${icon('archive')}<span>期末复习</span></a>
   <a class="appbar-write-button appbar-tutorial-button" href="${pathUrl(config.basePath, 'apps/cs-atlas/')}" aria-label="计算机知识图谱">${icon('book')}<span>知识图谱</span></a>
   <a class="appbar-write-button appbar-tutorial-button${tutorialsPage ? ' is-active' : ''}" href="${pathUrl(config.basePath, 'tutorials/')}" aria-label="交互教程目录">${icon('book')}<span>交互教程</span></a>
   <a class="appbar-write-button${checkinPage ? ' is-active' : ''}" href="${pathUrl(config.basePath, 'checkin/')}">${icon('check')}<span>每日打卡</span></a>

@@ -1081,3 +1081,21 @@ select:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, 
 }
 .post-card-copy strong,
 .post-hero-cover-layout .post-hero-copy h1 { text-wrap: balance; }
+
+/* Keep the blog header on a single line with the review link. */
+@media (701px <= width <= 1000px) {
+  .romanticism-appbar .owner-badge { display: none; }
+  .romanticism-appbar .appbar-write-button { white-space: nowrap; margin-right: 6px; padding-inline: 8px; }
+}
+@media (701px <= width <= 825px) {
+  .romanticism-appbar .appbar-write-button svg { display: none; }
+}
+@media (375px <= width <= 700px) {
+  .romanticism-appbar .appbar-review-button { width: auto; padding-inline: 4px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
+  .appbar-review-button svg { display: none; }
+  .romanticism-appbar .appbar-review-button span { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (max-width: 389px) {
+  .romanticism-appbar .site-title { white-space: nowrap; margin-left: 0; font-size: 15px; }
+  .romanticism-appbar { padding-inline: 5px; }
+}
