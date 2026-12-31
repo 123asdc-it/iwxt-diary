@@ -406,6 +406,13 @@ body:has(.questionPreview[open]){overflow:hidden}
  dialog.questionPreview{padding:8px}
  .questionPreview div{width:min(91vw,var(--limit),calc(var(--space) * var(--ratio)))}
 }
+
+/* 度数列题先给判据，再逐项验证。图注与正文同字号。 */
+.reason .degree-rules b,.reason .degree-work b{font-weight:600;color:var(--accent)}
+.reason .degree-work{margin-top:.92em}
+.degree-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:1.1em;margin:1em 0;max-width:35em}
+.degree-figures figure{text-align:center;min-width:0}
+.degree-figures figure svg{display:block;width:min(100%,15em);margin:0 auto .3em}
   </style>
 </head>
 <body data-base="./media/" data-start="home">
@@ -424,7 +431,7 @@ window.FOLIO={"80e924f57ceb5d":{"type":"scope","title":"考试提纲","chap":[["
 <script>document.querySelector("#startup p").textContent="正在打开复习资料…";document.querySelector("#startup button").onclick=()=>location.reload()</script>
 <script fetchpriority="high" onerror="document.querySelector('#startup p').textContent='没能打开资料，请重试。';document.querySelector('#startup button').hidden=false" src="./reader.js?v=5c5f0d49c9"></script>
 <script defer onload="loadDocuments()" onerror="loadFailed('library')" src="./library.js?v=8ba6c1f16a"></script>
-<script defer onerror="loadFailed('practice')" src="./practice.js?v=fe65ef1762"></script>
-<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=4f7d103bcf"></script>
+<script defer onerror="loadFailed('practice')" src="./practice.js?v=3f32dfa9b0"></script>
+<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=ac8896dde9"></script>
 </body>
 </html>

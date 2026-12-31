@@ -295,8 +295,8 @@
     },
     "10/4": {
       "用握手定理求度数与边数": "v1e65b0485337e276_6 v45b9a9fcf2fd3be2_12 v05e2bbb36cf540ed_12 vacab27f8f77b11b1_12 vaa0f2be0bd69ca7c_10 v4f985b84cc0dcaa9_9 q99 q102 q757 q1005 dm14_2 dm14_3 dm14_4 dm14_5 dm14_6 dm14_7 dm14_9 dm14_12 dm14_27 dm14_45",
-      "判断度数列能否构图": "vb52e5730e78f2828_16 v05e2bbb36cf540ed_14 v7602e7cbec6d6478_7 q100 dm14_13 dm14_14 dm16_12",
-      "判断同构与画非同构图": "v1e65b0485337e276_16 vb52e5730e78f2828_6 vb52e5730e78f2828_15 vaa0f2be0bd69ca7c_11 v4b29b876f6dbc117_6 v4b29b876f6dbc117_13 ve1d8666dee873d33_13 q101 dm14_8 dm14_15 dm14_16 dm14_23 dm14_24 dm14_25 dm14_26 dm16_0",
+      "判断度数列能否构图": "vb52e5730e78f2828_16 v1e65b0485337e276_16 v05e2bbb36cf540ed_14 v7602e7cbec6d6478_7 q100 dm14_13 dm14_14 dm16_12",
+      "判断同构与画非同构图": "vb52e5730e78f2828_6 vb52e5730e78f2828_15 vaa0f2be0bd69ca7c_11 v4b29b876f6dbc117_6 v4b29b876f6dbc117_13 ve1d8666dee873d33_13 q101 dm14_8 dm14_15 dm14_16 dm14_23 dm14_24 dm14_25 dm14_26 dm16_0",
       "完全图、正则图与补图": "v05e2bbb36cf540ed_20 vaa0f2be0bd69ca7c_24 v4b29b876f6dbc117_21 v139dbfa3673fadb9_19 vcd49e43ac58f4e1e_4 v4f985b84cc0dcaa9_17 q754 dm14_11 dm14_17 dm14_18 dm14_19 dm14_30 dm14_37",
       "判断连通性与找割点、桥": "v139dbfa3673fadb9_8 v7602e7cbec6d6478_9 v4f985b84cc0dcaa9_16 q144 q145 q146 dm14_20 dm14_21 dm14_22 dm14_29 dm14_31 dm14_32 dm14_39 dm16_13 dm16_17",
       "由度数判断连通性": "vaa0f2be0bd69ca7c_31 v4b29b876f6dbc117_34 v139dbfa3673fadb9_29 dm14_28 dm14_38",
