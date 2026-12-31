@@ -34,6 +34,13 @@ jobs:
           echo "SITE_URL=https://iwxt.cn" >> "$GITHUB_ENV"
       - name: Build static diary
         run: npm run build
+      - name: Cache verified review image packages
+        uses: actions/cache@v4
+        with:
+          path: /tmp/iwxt-review-images
+          key: review-images-${{ hashFiles('data/review-media.sha256') }}
+      - name: Install review images
+        run: python3 scripts/review-media.py
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
