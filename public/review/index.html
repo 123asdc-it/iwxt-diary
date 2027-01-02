@@ -413,6 +413,57 @@ body:has(.questionPreview[open]){overflow:hidden}
 .degree-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:1.1em;margin:1em 0;max-width:35em}
 .degree-figures figure{text-align:center;min-width:0}
 .degree-figures figure svg{display:block;width:min(100%,15em);margin:0 auto .3em}
+/* One worked example, followed by the existing exercises. */
+.practice .example,.practice-start{scroll-margin-top:clamp(20px,7vh,64px)}
+.topics .exercise.example{padding:0 0 .25em;margin:0;border-bottom:0}
+.practice .example>h3,.practice-start{display:flex;align-items:center;gap:.85em;font-size:1em;margin:0;line-height:1.55}
+.example-label,.practice-start>span{color:var(--accent);font-weight:650;flex:none}
+.example-source{color:var(--muted);font-size:max(17px,.9em);font-weight:400}
+.practice [data-study-jump]{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;color:var(--accent);gap:.3em;font:inherit;font-weight:500;min-height:44px;padding:.23em .08em .23em .42em;margin-left:auto;flex:none}
+.practice [data-study-jump] span{transition:transform .2s}
+.practice [data-study-jump]:hover span{transform:translateY(2px)}
+.practice [data-study-jump=example]:hover span{transform:translateY(-2px)}
+.practice .example>p{margin:.6em 0 .25em}
+.practice .example>.figure{margin:.55em 0}
+.example>.solution>summary{width:fit-content;padding:.55em 0}
+.example>.solution[open] .show-example,.example>.solution:not([open]) .hide-example{display:none}
+.example .example-method{border-left:3px solid #8da89b;padding:0 0 0 .87em;margin:.1em 0 .95em}
+.example .reason .result{margin-top:.48em;color:var(--accent)}
+.example .reason>p+p{margin-top:.46em}
+.example .solution .reason>p:has(>b){margin-top:.85em}
+.practice-start{border-top:1px solid var(--line);margin-top:.38em;padding-top:.48em;outline:none}
+.practice-start:focus-visible>span{text-decoration:underline;text-underline-offset:5px}
+.practice-start [data-study-jump]{color:var(--muted)}
+.example .reason,.motion-law,.example .reason>p:has(+.motion-law){scroll-margin-top:12px}
+.motion-law{color:var(--accent);font-weight:600;font-size:1.05em}
+.reason .motion,.reason .study-graph{margin:.95em auto 1.15em;max-width:22em;text-align:center}
+.motion svg,.study-graph svg{display:block;width:100%;height:auto;max-width:400px;margin:auto;overflow:visible}
+.motion .instants{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:11px;margin:0 auto .7em;background:var(--tint)}
+.motion .instants button{font:inherit;line-height:1.4;min-width:4.15em;min-height:42px;color:var(--ink);padding:.32em .7em;border-radius:8px}
+.motion .instants button[aria-pressed=true]{color:white;background:#275448}
+.motion-frame[hidden]{display:none}
+@media(max-width:740px){
+ .practice .example>h3{flex-wrap:wrap;gap:.1em .5em}
+ .practice .example-source{order:3;width:100%}
+ .motion .instants button{min-width:min(4em,24vw);padding:.3em .4em}
+ .practice .example>.figure{margin:.64em auto}
+}
+@media(prefers-reduced-motion:reduce){.motion-frame,.practice [data-study-jump] span{animation:none;transition:none}}
+
+.practice .example>h3,.example-source{text-wrap:wrap}
+.example .typeset-question,.example .scan-question>button{display:none}
+.example .scan-question>img.figure{margin:.55em 0}
+.practice .example .motion b,.solution .reason>p>b{color:var(--accent)}
+.practice .example-source{flex:1}
+.practice .example-label{font-size:1.1em}
+.practice:not(.past-example):not(:has(.example>.solution[open])) [data-study-jump=example]{visibility:hidden}
+@media(max-width:740px){
+ .example .typeset-question{display:block;white-space:pre-line}
+ .practice .example-source{flex-basis:100%}
+ .example .scan-question>button{display:flex;align-items:center;min-height:44px;justify-content:flex-start;gap:.4em;padding:.35em 0;font-size:1em;color:var(--muted)}
+ .example .scan-question>button[aria-expanded=false]~img.figure{display:none}
+ .example .scan-question>button[aria-expanded=true] svg{transform:rotate(180deg)}
+}
   </style>
 </head>
 <body data-base="./media/" data-start="home">
@@ -431,7 +482,7 @@ window.FOLIO={"80e924f57ceb5d":{"type":"scope","title":"考试提纲","chap":[["
 <script>document.querySelector("#startup p").textContent="正在打开复习资料…";document.querySelector("#startup button").onclick=()=>location.reload()</script>
 <script fetchpriority="high" onerror="document.querySelector('#startup p').textContent='没能打开资料，请重试。';document.querySelector('#startup button').hidden=false" src="./reader.js?v=5c5f0d49c9"></script>
 <script defer onload="loadDocuments()" onerror="loadFailed('library')" src="./library.js?v=8ba6c1f16a"></script>
-<script defer onerror="loadFailed('practice')" src="./practice.js?v=3f32dfa9b0"></script>
-<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=ac8896dde9"></script>
+<script defer onerror="loadFailed('practice')" src="./practice.js?v=20b5a89440"></script>
+<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=ef49941102"></script>
 </body>
 </html>
