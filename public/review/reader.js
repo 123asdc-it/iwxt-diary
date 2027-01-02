@@ -12,7 +12,7 @@ retry.onclick=()=>location.reload()
 function waitForData(to) {
  const screen=to.split('/')[0]
  if(['home','plan','c','v'].includes(screen))return false
- if(['p','q','paper'].includes(screen))return !questionsReady || !documentsReady
+ if(['p','q','paper','fav'].includes(screen))return !questionsReady || !documentsReady
  return !documentsReady
 }
 function resumeReader(){
@@ -39,7 +39,7 @@ function loadFailed(part){
  if(pending)updateNotice()
 }
 function updateNotice(){
- const practice=/^(q|paper|p)\//.test(pending)
+ const practice=/^(q|paper|p|fav)\//.test(pending)
  const failed=failures.has('library')||(practice&&failures.size)
  clearTimeout(waitTimer)
  notice.textContent=failed?'没能加载复习资料，请检查网络后重试。':practice?'正在打开题目…':'正在打开资料…'
@@ -53,6 +53,7 @@ function updateNotice(){
 const order=[9,10,8,7,11,12], base=document.body.dataset.base, start=document.body.dataset.start;
 const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>[...p.querySelectorAll(s)], nav=$('#nav'),page=$('#page'),esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),pad=n=>String(n).padStart(2,'0');
 const icons={
+ star:'M12 2.7 14.9 8.8 21.6 9.7 16.7 14.4 17.9 21.1 12 17.9 6.1 21.1 7.3 14.4 2.4 9.7 9.1 8.8Z',
  back:'M20 12H4M11 5l-7 7 7 7',right:'M4 12h16m-7-7 7 7-7 7',out:'M5 19 19 5M6 5h13v13',down:'m5 9 7 7 7-7',
  doc:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h5',photo:'M3 4h18v16H3zM3 16l5-5 3 3 3-3 7 7M15 8h.1',
  play:'M6 4v16l13-8z',folder:'M2 5h8l2 2h10v12H2zM2 10h20',pages:'M4 5h16v16H4zM7 2h10M8 10h8m-8 5h6',magnify:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0zm-2 6 5 5',
@@ -122,11 +123,11 @@ function side(a,j,kind){
  let x=C[a];return `<aside>${link('home',I('back')+'全部科目','homeback')}
   <h2>${swatch(a)}${esc(x.name)}</h2>
   <div class="sections">${x.chap.map((v,i)=>link('c/'+a+'/'+i,`<span>${pad(i+1)}</span>${esc(v.title)}${v.opt?'（选读）':''}`,i===j&&['c','r','q','v'].includes(kind)?'active':'')).join('')}</div>
-  <div class="morefiles">${link('p/'+a+'/'+j,I('pages')+'历年试卷与答案',kind==='p'||kind==='paper'?'active':'')}${link('f/'+a+'/'+j,I('magnify')+'全科资料',kind==='f'||kind==='file'?'active':'')}</div></aside>`
+  <div class="morefiles">${link('p/'+a+'/'+j,I('pages')+'历年试卷与答案',kind==='p'||kind==='paper'?'active':'')}${link('fav/'+a+'/'+j,I('star')+'收藏夹',kind==='fav'?'active':'')}${link('f/'+a+'/'+j,I('magnify')+'全科资料',kind==='f'||kind==='file'?'active':'')}</div></aside>`
 }
 function mobile(a,j,kind){
  let x=C[a];
- return `<div class="mob">${link('home',I('back',17)+'科目')}<label><select aria-label="选择章节或查看全科资料" id="sections">${x.chap.map((v,i)=>`<option value="c/${a}/${i}" ${i===j?'selected':''}>${pad(i+1)}　${esc(v.title)}</option>`).join('')}<option ${kind==='p'||kind==='paper'?'selected':''} value="p/${a}/${j}">历年试卷与答案</option><option ${kind==='f'||kind==='file'?'selected':''} value="f/${a}/${j}">全科资料</option></select>${I('down',15)}</label></div>`
+ return `<div class="mob">${link('home',I('back',17)+'科目')}<label><select aria-label="选择章节或查看全科资料" id="sections">${x.chap.map((v,i)=>`<option value="c/${a}/${i}" ${i===j?'selected':''}>${pad(i+1)}　${esc(v.title)}</option>`).join('')}<option ${kind==='p'||kind==='paper'?'selected':''} value="p/${a}/${j}">历年试卷与答案</option><option ${kind==='fav'?'selected':''} value="fav/${a}/${j}">收藏夹</option><option ${kind==='f'||kind==='file' ?'selected':''} value="f/${a}/${j}">全科资料</option></select>${I('down',15)}</label></div>`
 }
 
 
@@ -179,9 +180,9 @@ function papers408(a,j){
 }
 function refs408(a,j){
  const x=C[a].chap[j];
- return `<div class="ref408">${x.q408.map(([title,i,answer])=>{
+ return `<div class="ref408">${x.q408.map(([title,i,answer],index)=>{
   const route=n=>'r/'+a+'/'+j+'/'+n+'/408';
-  return `<div>${link(route(i),esc(title),'file')}${answer!=null?link(route(answer),'解析','solution'):''}</div>`
+  return `<div data-star-id="r${a}_${j}_${index}">${link(route(i),esc(title),'file')}${answer!=null?link(route(answer),'解析','solution'):''}</div>`
  }).join('')}</div>`
 }
 
@@ -265,7 +266,7 @@ function handout(keys){
   status=e.dm?'参考题解':r[5]?'参考解答与附答':'参考解答（非官方）'
  }
  const group=last!==label?'<h2>'+esc(label)+'</h2>':'';last=label;
- return `${group}<article class="exercise"><h3>${esc(source)}</h3>${text}<details class="solution"><summary>${status} ${I('down',16)}</summary><div>${walkExplanation(k,key,why)}${fig}<footer>${proof}</footer></div></details></article>`
+ return `${group}<article class="exercise" data-star-id="${esc(k)}"><h3>${esc(source)}</h3>${text}<details class="solution"><summary>${status} ${I('down',16)}</summary><div>${walkExplanation(k,key,why)}${fig}<footer>${proof}</footer></div></details></article>`
  }).join('')
 }
 function questions(a,j,source){
@@ -685,6 +686,7 @@ function render(to,reverse=false){
   if(['c','v','q'].includes(kind)&&x)body=chapter(a,j,kind,slot);
   if(kind==='p'&&x)body=papers(a,j);
   if(kind==='paper'&&x)body=full(a,j,slot);
+  if(kind==='fav'&&x)body=window.questionFavorites.page(a,j);
   if(reading)body=openReader(a,j,slot,variant);
   if(!body)throw Error('未找到对应资料');
   page.className=reading?'viewer':local?'split':'standalone';
@@ -698,6 +700,7 @@ function render(to,reverse=false){
    findFiles()
   }
  }
+ if(['q','paper','fav'].includes(kind))window.questionFavorites?.mount();
  const holder=$('#focus')||$('.shelf');
  if(state?.opened)$$('details').forEach((s,i)=>{if(state.opened[i]!==undefined)s.open=state.opened[i]});
  window.scrollTo({top:state?.top||0,behavior:'instant'});

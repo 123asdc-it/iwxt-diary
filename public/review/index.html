@@ -192,7 +192,7 @@ body:has(.zoom[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.volume:hover .book,.volume:hover .front{transform:none}}
 
 @media(max-width:760px){
- body:is([data-kind=r],[data-kind=q],[data-kind=paper],[data-kind=v],[data-kind=file]) #nav{display:none}
+ body:is([data-kind=r],[data-kind=file]) #nav{display:none}
  .directory .task{text-wrap:balance}
  .crumb{min-height:58px}
 }
@@ -464,6 +464,28 @@ body:has(.questionPreview[open]){overflow:hidden}
  .example .scan-question>button[aria-expanded=false]~img.figure{display:none}
  .example .scan-question>button[aria-expanded=true] svg{transform:rotate(180deg)}
 }
+/* Question bookmarks */
+.exercise[data-star-id]{position:relative}
+.exercise[data-star-id]>h3{padding-right:50px;min-height:32px}
+.star-question{display:inline-flex;width:44px;height:44px;align-items:center;justify-content:center;color:#78796f;flex:none;touch-action:manipulation}
+.exercise>.star-question{position:absolute;right:0;top:3px}
+.exercise.example>.star-question{top:0}
+.ref408>div>.star-question{order:3}
+.star-question .icon{transition:transform .16s ease,fill .16s ease;stroke-width:1.65}
+.star-question[aria-pressed=true] .icon{fill:#eab149;stroke:#a36a0c}
+.star-question:active .icon{transform:scale(.84)}
+@media(hover:hover){.star-question:hover .icon{transform:scale(1.1);stroke:#ab7719}}
+.saved-page .saved-questions{padding:0}
+.saved-page .saved-group>h2{margin:1.7em 0 .6em;font-weight:600}
+.saved-page .practice .exercise.example{padding-top:0}
+.saved-page .practice .exercise.example h3{min-height:44px}
+.saved-page .favorite-empty{margin-top:2em;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.star-question .icon{transition:none}}
+@media(max-width:740px){
+  .exercise.example[data-star-id]>h3{padding-right:0}
+  .exercise.example[data-star-id] .example-label{display:flex;align-items:center;min-height:44px}
+  .exercise.example[data-star-id] [data-study-jump]{margin-right:48px}
+}
   </style>
 </head>
 <body data-base="./media/" data-start="home">
@@ -480,9 +502,9 @@ window.BOOK={"C":{"9":{"name":"数据结构","short":"数据结构","chap":[{"ti
 window.FOLIO={"80e924f57ceb5d":{"type":"scope","title":"考试提纲","chap":[["数据结构基础概念",[["数据结构的定义与研究对象：数据、数据元素、数据项、数据结构",[]],["数据结构的分类：集合、线性结构、半线性结构、非线性结构",[]],["算法的定义和特性：输入、输出、有穷性、确定性、可行性等",[]],["算法复杂度分析",["时间复杂度：大O 表示法、区分最好/最坏/平均时间复杂度","空间复杂度：分析算法所需的额外辅助空间"]],["数据结构与算法的关系：数据结构是算法的载体，算法是数据结构的应用",[]]]],["线性表（线性结构核心）（参考“向量”和“列表”两章）",[["线性表的定义、逻辑结构、与基本操作",[]],["顺序表（数组实现）",["存储结构（连续内存空间）","基本操作实现：插入、删除、查找的代码与复杂度分析","数组的优缺点与适用场景"]],["链表",["单链表（带头节点/不带头节点）：存储结构、基本操作实现","双链表（双向指针）：存储结构、基本操作","链表的优缺点与适用场景（与顺序表对比）"]]]],["栈与队列（特殊线性表）",[["栈（LIFO 后进先出、FILO 先进后出）",["定义、逻辑结构、与基本操作","存储实现（顺序栈、链栈）","典型的应用场合"]],["队列（FIFO 先进先出、LILO 后进后出）",["定义、逻辑结构、与基本操作","存储实现","典型的应用场合"]]]],["串/字符串",[["串的基本操作",[]],["串匹配问题",[]],["朴素模式匹配（暴力匹配）/蛮力算法：基本的计算流程",[]],["KMP 算法（高效匹配）：Next 表的构造，和蛮力算法的对比",[]]]],["树形结构（非线性结构：层次关系）",[["树的基本概念",["结点/节点、边、根、子树、度、路径、叶子节点、父/子/兄弟节点、深度、高度、层数、森林","树的逻辑结构与存储结构（双亲表示法、孩子表示法、孩子兄弟表示法）"]],["二叉树",["定义与性质","特殊二叉树：满二叉树、完全二叉树；节点数与深度的关系","二叉树的存储实现","二叉树的遍历（核心）：先序中序后序的含义和递归实现；层次遍历的含义和实现","借助遍历过程完成二叉树上的一些计算","从二叉树的遍历序列反推其结构"]]]],["图形结构",[["图的基本概念",["顶点、边、弧（有向边）、度（入度/出度）、无向图和有向图里的路径、距离、环、连通分量/连通单元","图的分类：无向图 vs. 有向图、连通图 vs. 非连通图、带权图 vs. 无权图、稀疏图 vs.稠密图（比如完全图/全连接图）"]],["图的存储结构",["邻接矩阵；使用二维数组实现，适合稠密图：其上动态和静态操作及复杂度；","邻接表：使用数组+链表等实现，适合稀疏图：其上动态和静态操作及复杂度；"]],["图的遍历（核心）",["广度优先搜索（BFS）：队列实现，类似层次遍历，可用于无权图上的最短路径等","深度优先搜索（DFS）：递归/栈实现，可用于连通性判断、路径查找等","BFS 和DFS 的比较；遍历序列对应的生成树"]],["图的核心算法",["单源最短路径问题：场景为带权无负边图；Dijkstra 算法的基本概念、流程、实现过程；算法的时间复杂度；","最小生成树（MST）：Prim 算法的基本概念、流程、实现过程；算法的时间复杂度；"]]]],["查找算法（同时参考“二叉搜索树”和“散列表”两章）",[["查找的基本概念：查找表、关键码/关键字key、成功查找⻓度、失败查找⻓度",[]],["静态查找（查找表不修改）",["顺序查找：线性查找，O (n)，适合无序表","折半查找/二分查找：O (logn)，适合有序顺序表"]],["动态查找",["二叉排序树/二叉搜索树（BST）","定义与特性：左子树 \u003c 根 \u003c 右子树；对应于中序遍历，且为升序","基本操作：查找节点、插入节点、删除节点的流程与复杂度分析","平衡二叉树（AVL 树）","构造BST 的出发点；","平衡定义：左右子树高度差的绝对值≤1（{-1，0，1}）","失衡调整：旋转操作；LL、RR、LR、RL 旋转操作及其使用条件"]],["哈希表/散列表",["定义与核心思想（哈希/散列函数映射）","散列函数设计：常⻅的函数，比如直接定址法、除留余数法、数字分析法、折叠法等","冲突和冲突解决：冲突的定义；常⻅的冲突解决方法，比如开放定址法（线性试探法、平方探测法）、拉链法等"]]]],["排序算法",[["排序的基本概念：排序定义、关键字、稳定排序和不稳定排序",[]],["插入排序：平均O(n²)，稳定排序算法",[]],["选择排序：平均O(n²)，不稳定排序算法",[]],["冒泡排序：平均O(n²)，稳定排序算法，相邻逆序对的交换",[]],["归并排序：O(nlogn)，稳定排序算法；使用了分治+合并的流程，所需空间为O(n)",[]],["快速排序：平均O(nlogn) ，最坏O(n²) ，不稳定排序算法；使用了分治思想，基准/轴点的含义、基准选择优化",[]],["参考李春葆参考书里表10.1 里一些排序算法的性能比较",[]]]]],"source":"期末考试信息\n考试时间（以最终安排为准）\n2027 年1 月7 日（周四）下午场14:30-16:30；\n题目类型（以实际试卷为准）\n一，单项选择题（10 小题，合计20 分）\n二，填空题（5 小题，合计10 分）\n三，判断题（5 小题，合计10 分）\n四，算法设计题（2 小题，合计20 分）\n类似平时作业题目；一般要求为写出来实现给定具体任务的函数；\n比如：给定一个无向图G，写出bool Connected()来判断并返回其是否为连通图；\n写下必要的计算过程、核心代码、代码中重要步骤的注释；\n注意安排作答的篇幅；避免两个极端：只有伪代码、或者写出全部代码；\n五，简答题（4 小题，合计40 分）\n类似实验课作业题目；回答需要切入重点；给出必要的思路和计算步骤。\n"}};
 </script>
 <script>document.querySelector("#startup p").textContent="正在打开复习资料…";document.querySelector("#startup button").onclick=()=>location.reload()</script>
-<script fetchpriority="high" onerror="document.querySelector('#startup p').textContent='没能打开资料，请重试。';document.querySelector('#startup button').hidden=false" src="./reader.js?v=5c5f0d49c9"></script>
+<script fetchpriority="high" onerror="document.querySelector('#startup p').textContent='没能打开资料，请重试。';document.querySelector('#startup button').hidden=false" src="./reader.js?v=3aa93bccff"></script>
 <script defer onload="loadDocuments()" onerror="loadFailed('library')" src="./library.js?v=8ba6c1f16a"></script>
 <script defer onerror="loadFailed('practice')" src="./practice.js?v=20b5a89440"></script>
-<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=ef49941102"></script>
+<script defer onload="loadQuestions()" onerror="loadFailed('types')" src="./types.js?v=375a664915"></script>
 </body>
 </html>

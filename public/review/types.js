@@ -858,6 +858,7 @@
       row.className = 'exercise'
       row.innerHTML = '<h3></h3><p>' + esc(stem) + '</p><details class="solution"><summary></summary><div><div class="reason"></div></div></details>'
     }
+    if (!key) row.dataset.starId='demo:'+ids[0]
     row.classList.add('example')
     const heading = row.querySelector('h3')
     // Keep the paper name and item reference, suppress generic "chapter practice" labels.
@@ -986,6 +987,113 @@
     return list
   }
 
+  // Keep only question identifiers. Rebuild saved questions with the normal renderer.
+  const favoriteKey = course => 'finals-shelf:stars:v1:' + course
+  const starId = key => Q[key]?.favoriteId || key
+  const readStars = course => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(favoriteKey(course)) || '[]')
+      if (Array.isArray(raw)) return new Set(raw.filter(v=>typeof v==='string'))
+    } catch {}
+    return new Set()
+  }
+  const emptyFolder = '<p class="favorite-empty">还没有收藏的题目</p>'
+  function savedItems(course, chapter) {
+    const stars = readStars(course)
+    const list = document.createElement('div')
+    list.className = 'problem saved-questions'
+    for (const [path, groups] of Object.entries(topics)) {
+      if (!path.startsWith(course+'/')) continue
+      const selected = Object.entries(groups).filter(([,ids])=>{
+        const keys=ids.split(' ')
+        return stars.has('demo:'+keys[0]) || keys.some(k=>stars.has(starId(k)))
+      })
+      if (!selected.length) continue
+      const index = Number(path.split('/')[1])
+      const label = C[course].chap[index]?.title || '补充练习'
+      const prepared = topicList(Object.fromEntries(selected), course, index)
+      for (const [pos,block] of Array.from(prepared.children).entries()) {
+        const section = document.createElement('section')
+        section.className='practice saved-group'
+        const title = document.createElement('h2')
+        title.textContent=label+' · '+selected[pos][0]
+        section.append(title)
+        for (const row of block.querySelectorAll('[data-star-id]')) {
+          if (!stars.has(starId(row.dataset.starId))) continue
+          row.querySelector('[data-study-jump]')?.remove()
+          if (row.parentElement.classList.contains('ref408')) {
+            const wrap=document.createElement('div')
+            wrap.className='ref408'
+            wrap.append(row)
+            section.append(wrap)
+          } else section.append(row)
+        }
+        if (section.children.length>1) list.append(section)
+      }
+    }
+    if (!list.children.length) list.innerHTML=emptyFolder
+    return list.outerHTML
+  }
+  window.questionFavorites = {
+    page(course,chapter) {
+      document.title = C[course].short+' · 收藏夹'
+      const from = history.state?.from
+      const back = typeof from==='string' && /^(q|paper|c|v|f|p)$/.test(from.split('/')[0]) &&
+        from.split('/')[1]===String(course) ? from : 'c/'+course+'/'+chapter
+      return '<article class="directory saved-page">'+link(back,I('back')+'返回','previous')+'<h1>收藏夹</h1>'+savedItems(course,chapter)+'</article>'
+    },
+    mount() {
+      const stars=readStars(a)
+      for (const row of document.querySelectorAll('#focus [data-star-id]')) {
+        let button=row.querySelector(':scope > .star-question')
+        if (!button) {
+          button=document.createElement('button')
+          button.type='button'
+          button.className='star-question'
+          button.innerHTML=I('star',23)
+          row.prepend(button)
+        }
+        const active=stars.has(starId(row.dataset.starId))
+        button.setAttribute('aria-pressed',String(active))
+        button.title=active?'取消收藏':'收藏题目'
+        button.setAttribute('aria-label',button.title)
+      }
+    }
+  }
+  document.addEventListener('click',event=>{
+    const btn=event.target.closest('button.star-question')
+    if (!btn) return
+    const row=btn.closest('[data-star-id]')
+    const key=starId(row.dataset.starId)
+    const stars=readStars(a)
+    const add=!stars.has(key)
+    if (add) stars.add(key)
+    else stars.delete(key)
+    try {
+      localStorage.setItem(favoriteKey(a),JSON.stringify([...stars]))
+    } catch {
+      window.alert('无法保存收藏，请允许当前页面使用本地存储。')
+      return
+    }
+    if (kind==='fav' && !add) {
+      const group=row.closest('.saved-group')
+      const next=row.closest('.ref408')||row
+      next.remove()
+      if(!group.querySelector('[data-star-id]')) group.remove()
+      const list=document.querySelector('.saved-questions')
+      if(!list.children.length) list.innerHTML=emptyFolder
+    }
+    window.questionFavorites.mount()
+  })
+  window.addEventListener('storage',e=>{
+    if (e.key!==null && e.key!==favoriteKey(a)) return
+    if (kind==='fav') {
+      const list=document.querySelector('.saved-questions')
+      if (list) list.outerHTML=savedItems(a,j)
+    }
+    if (['q','paper','fav'].includes(kind)) window.questionFavorites.mount()
+  })
+
   function topicTab(node, course, chapter, active) {
     node.classList.add('practice-tabs')
     for (const source of node.querySelectorAll('a')) {
@@ -1000,7 +1108,8 @@
   const originalReader = openReader
   openReader = function(course, chapter, item, source) {
     let html = originalReader(course, chapter, item, source)
-    const entry = 'q/' + course + '/' + chapter
+    const previous = history.state?.from
+    const entry = previous?.startsWith('fav/'+course+'/') ? previous : 'q/' + course + '/' + chapter
     if (source === '408' && history.state?.from === entry && reader) {
       html = html.replace('href="#' + reader.back + '" data-route="' + reader.back + '"',
         'href="#' + entry + '" data-route="' + entry + '"')
